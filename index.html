@@ -1,64 +1,144 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Plow routes</title>
+<title>Plow Routes</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f141b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23202935'/%3E%3Cpath d='M6 21 12 9h4l-3 12zM15 21l3-12h8l-3 12z' fill='%2334c27b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#12161d);--ink:light-dark(#14213a,#eef3fb);--soft:light-dark(#53617a,#a9b6ca);--line:light-dark(#d5dbe6,#303a4a);--panel:light-dark(#fff,#1b222d);--blue:light-dark(#1f54c4,#1a3f8f);--link:light-dark(#1f54c4,#9dbdff);--go:#ff7a1f;--bad:light-dark(#b3261e,#ff9d94)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0f141b;--side:#0b0f15;--panel:#161d27;--raise:#1e2733;--line:#2a3442;--ink:#f2f5f9;--soft:#a3afbf;--green:#34c27b;--amber:#f0a93a;--red:#ff6a61;--blue:#8ab8f5}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1100px;margin:auto;padding-inline:max(16px,3vw)}
-h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;overflow-wrap:anywhere}
-h1{font-size:clamp(34px,6vw,48px)}h2{font-size:28px}h3{font-size:23px}p{margin:0}
-button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.go{background:var(--go);border-color:var(--go);color:#1c0d00}
-.quiet{background:none;border-color:transparent;color:var(--link);padding-inline:10px}.bad{color:var(--bad)}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid light-dark(#8b97ab,#5b687c);border-radius:8px;background:var(--panel)}
-a{color:var(--link)}[hidden]{display:none!important}
-#top{background:var(--blue);color:#fff;padding-top:22px}
-#top .row{align-items:end}#top button{background:#fff;color:#14213a;border-color:#fff}#top button.line{background:none;color:#fff;border-color:#ffffff90}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}.acts{display:flex;flex-wrap:wrap;gap:8px}
-#sum{font-size:18px;margin-top:6px}
-#street{display:flex;overflow-x:auto;margin-top:20px;border-bottom:12px solid #2a303a;scrollbar-width:thin}
-#street::before,#street::after{content:"";flex:1 0 8px}
-#top #street button{flex:none;width:86px;padding:0;border:0;border-radius:0;background:none;color:#fff;min-height:0;font-size:14px;line-height:1.2;outline-offset:-3px}
-#street svg{display:block;width:86px;height:96px}#street span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px}
-nav{border-bottom:1px solid var(--line)}nav .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav button{flex:none}
-nav button{border:0;border-radius:0;background:none;padding:12px 10px;color:var(--soft);border-bottom:4px solid transparent}
-nav button[aria-current=page]{color:var(--ink);border-color:var(--go)}
-main{padding-block:22px 80px}.wide .w{max-width:1600px}
-#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:18px;margin-top:18px;align-items:start}
-.col{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0}.col.over{outline:3px solid var(--go)}.col>button{width:100%;margin-top:10px}
-.col>p{color:var(--soft)}.col .chg{color:var(--bad);font-weight:600}.col ul{min-height:60px}
-.card{padding:10px 0;border-top:1px solid var(--line);scroll-margin:12px}.card[draggable=true]{cursor:grab}.card p{color:var(--soft);font-size:15px}.card select{margin-top:6px}
-#pick{display:flex;align-items:center;gap:10px;margin-bottom:8px}#pick select{max-width:260px}
-section{margin-top:22px}ul,ol{list-style:none;margin:8px 0 0;padding:0}
-.stop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
-.stop .acts{align-items:center;justify-content:end}
-.stop p{color:var(--soft)}.stop .note{color:var(--ink);font-weight:500;white-space:pre-line}
-.on{background:light-dark(#fff0e3,#3b2413);margin-inline:-12px;padding-inline:12px;border-radius:8px}
-.off h3{color:var(--soft)}
-.state{font-weight:600}
-.big{min-width:120px;min-height:54px;font-size:18px}
-.empty{padding:26px 0;max-width:600px}.empty p{margin:8px 0 16px;color:var(--soft)}
-.steps li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.steps small{display:block;font-size:15px;color:var(--soft)}
-dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:12px;padding:22px;background:var(--panel);color:var(--ink)}
-dialog::backdrop{background:#0a1220a0}dialog form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:4px;font-weight:600}
-#msg{position:fixed;inset:auto 12px 16px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#14213a;color:#fff;border:1px solid #ffffff50;padding:11px 16px;border-radius:8px;z-index:3;pointer-events:none}
-#alert{border:3px solid var(--go);border-radius:10px;padding:16px;margin-bottom:22px}#alert .text{white-space:pre-line;margin:12px 0;overflow-wrap:anywhere}#alert ul{display:grid;gap:4px}#alert .acts{margin-top:12px}.check{display:flex;align-items:center;gap:10px}.check input{width:22px;min-height:22px;flex:none}
-#warn{padding:10px 0;color:var(--bad);font-weight:600}
-@media(max-width:600px){.stop{grid-template-columns:minmax(0,1fr)}.stop .acts{justify-content:start}.stop .big{flex:1}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:21px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}h2{font-size:15px;font-weight:600}h3{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+[hidden]{display:none!important}a{color:var(--blue)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,.btn{white-space:nowrap;font:inherit;font-weight:500;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:background .12s,border-color .12s}
+button:hover:not(:disabled),.btn:hover{background:#27323f;border-color:#3a4758}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--ink);border-color:var(--ink);color:#10161e}.go:hover:not(:disabled){background:#d8dfe8;border-color:#d8dfe8}
+.pend{background:var(--amber);border-color:var(--amber);color:#201400}.pend:hover:not(:disabled){background:#ffbd55;border-color:#ffbd55}
+button.done{background:var(--green);border-color:var(--green);color:#04190e}button.done:hover:not(:disabled){background:#49d58f;border-color:#49d58f}
+.warn{color:var(--red);border-color:#6b3535}.quiet{background:none;border-color:transparent;color:var(--soft)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--side);border:1px solid #3a4758;border-radius:6px;width:100%;min-height:36px;padding:6px 10px}
+input::placeholder,textarea::placeholder{color:#8593a5}
+.soft{color:var(--soft)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Shell */
+#app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100dvh}
+#nav{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100dvh}
+#nav[hidden]+div{grid-column:1/-1}
+#brand{font-size:16px;font-weight:600;padding:0 10px 18px;display:flex;align-items:center;gap:9px}
+#brand i{display:block;width:16px;height:16px;background:var(--green);clip-path:polygon(28% 0,100% 0,72% 100%,0 100%)}
+#nav button{background:none;border-color:transparent;color:var(--soft);justify-content:flex-start;min-height:40px;padding-inline:10px}
+#nav button:hover{color:var(--ink);background:var(--panel)}
+#nav button[aria-current]{background:var(--raise);color:var(--ink)}#nav button[aria-current] svg{color:var(--green)}
+#top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+#sum{color:var(--soft)}#sync{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:7px}#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}#sync.off{color:var(--amber)}#sync.off::before{background:var(--amber)}
+#nav #sync{margin-top:auto;padding:0 10px}
+main{padding:20px 24px 60px;max-width:1720px}
+.head{margin-bottom:14px}.head h2{font-size:19px}
+#warn{background:#33260f;color:#ffd592;padding:9px 24px;border-bottom:1px solid #5c4519}
+
+/* Status: always an icon shape and words, never colour alone */
+.st{display:inline-flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
+.st::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
+.st.plowing,.st.done,.st.finished,.st.working{color:var(--green)}.st.pending,.st.unsent{color:var(--amber)}.st.sent{color:var(--blue)}.st.skipped,.st.cant{color:var(--red)}.st.avail,.st.idle{color:var(--soft)}
+.st.plowing::before,.st.working::before{background:currentColor;box-shadow:0 0 0 3px #34c27b38}
+.st.done::before,.st.finished::before{border:0;border-radius:0;width:11px;height:6px;border-left:2px solid;border-bottom:2px solid;transform:rotate(-45deg) translate(1px,-1px)}
+.st.pending::before,.st.unsent::before{border-radius:2px;transform:rotate(45deg);width:9px;height:9px}
+.st.skipped::before,.st.cant::before{border-radius:0;border-width:0 0 2px;height:7px;width:11px}
+.pri{display:inline-block;color:#201400;background:var(--amber);border-radius:3px;font-size:12px;font-weight:600;padding:0 6px;margin-left:7px;vertical-align:1px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+
+/* Dispatch center */
+#strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(190px,1.8fr);border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:16px}
+#strip>div{padding:11px 16px;border-left:1px solid var(--line)}#strip>div:first-child{border:0}
+#strip b{display:block;font-size:24px;font-weight:600;line-height:1.15}#strip span{color:var(--soft);font-size:13px;font-weight:400}#strip .bar{margin-top:9px}
+#strip .hot b{color:var(--amber)}#strip .bad b{color:var(--red)}#strip .ok b{color:var(--green)}
+#attn:not(:empty){border:1px solid #5c4519;border-radius:8px;margin-bottom:16px;background:#211b10}
+#attn li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #45350f}#attn li:first-child{border:0}#attn li span{flex:1}#attn svg{color:var(--amber)}#attn .red svg{color:var(--red)}
+#center{display:grid;grid-template-columns:270px minmax(0,1fr) 250px;gap:16px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.panel>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:53px}
+.op{padding:12px 14px;border-top:1px solid var(--line)}#ops .op:first-child{border:0}
+.op .row{flex-wrap:nowrap}.op .bar{margin:9px 0 6px}.op p{font-size:13px;color:var(--soft)}.op .acts{margin-top:9px}.op .acts button{flex:1}
+.over{outline:2px solid var(--green);outline-offset:-2px}
+#tools{display:grid;grid-template-columns:minmax(120px,1fr) 136px 136px auto;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.seg{display:flex}.seg button{border-radius:0;color:var(--soft)}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{color:var(--ink);background:#303c4b}
+.job{display:grid;grid-template-columns:172px minmax(0,1fr) 150px 74px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
+.job:first-child{border:0}.job p{font-size:13px;color:var(--soft);overflow-wrap:anywhere}.job time{color:var(--soft);font-size:13px;text-align:right}.job.plowing{background:#16271f}
+[draggable=true]{cursor:grab}
+#board{display:flex;gap:12px;overflow-x:auto;padding:14px;align-items:flex-start}
+.lane{flex:1 0 176px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.lane>header{padding:9px 12px;border-bottom:1px solid var(--line)}.lane ul{min-height:80px;padding:8px;display:grid;gap:8px}
+.lane .card{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:9px 10px}.card p{font-size:13px;color:var(--soft)}.card .st{font-size:13px;margin-top:4px}.card select{margin-top:7px}
+#log li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}#log li:first-child{border:0}#log time{color:var(--soft)}#log .red{color:var(--red)}
+.none{padding:22px 14px;color:var(--soft)}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse}.tbl th{font-size:13px;font-weight:500;color:var(--soft);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 14px;border-top:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}.tbl tbody tr:first-child td{border-top:0}.tbl small{display:block;font-size:13px;color:var(--soft)}
+.tbl .acts{justify-content:flex-end;flex-wrap:nowrap}#v-customers .panel+.panel,#v-past .panel+.panel{margin-top:16px}
+.filters{display:flex;gap:8px;margin-bottom:14px}.filters input{max-width:340px}.filters select{max-width:200px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 26px;padding:12px 14px;border-bottom:1px solid var(--line)}.facts b{font-weight:600}
+#alert{border:1px solid #7a3a36;border-radius:8px;background:#241517;padding:14px;margin-bottom:16px}#alert.test{border-color:#5c4519;background:#211b10}
+#alert ul{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px}#alert .text{white-space:pre-line;margin-top:12px;overflow-wrap:anywhere}
+#alert summary{cursor:pointer;color:var(--blue);padding:12px 0 2px}
+.empty{max-width:560px;padding:24px 0}.empty h2{font-size:20px}.empty>p{color:var(--soft);margin-top:6px}.steps li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.steps small{display:block;color:var(--soft)}.steps{margin-top:16px}
+
+/* Field view: gloves, dark, snow */
+.field{max-width:620px;margin-bottom:34px}.field>header{margin-bottom:12px}.field>header h2{font-size:20px}.field>header .bar{height:8px;margin-top:8px}
+.hero{border:2px solid #45546a;border-radius:12px;background:var(--panel);padding:18px}.hero.plowing{border-color:var(--green);background:#13241c}
+.hero .st{font-size:16px}.hero h3{font-size:26px;line-height:1.15;margin-top:8px}.hero .addr{font-size:19px;margin-top:4px;overflow-wrap:anywhere}
+.note{background:#33260f;color:#ffe2ad;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
+.hero .acts{margin-top:14px;flex-wrap:nowrap}.hero .acts>*{flex:1;min-height:54px;font-size:17px}
+.hero .big{width:100%;min-height:76px;font-size:23px;font-weight:600;border-radius:10px;margin-top:14px}
+.next{margin-top:20px}.next h2{color:var(--soft);margin-bottom:4px}.next li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.next h3{font-size:18px}.next p{font-size:16px;color:var(--soft)}.next .note{color:#ffe2ad;grid-column:1/-1;margin:0}.next button{min-height:52px;font-size:16px;padding-inline:16px}
+.op-view #app{display:block}.op-view main{padding:16px 16px 60px}.op-view #top{padding:12px 16px}.op-view #alert .acts button{min-height:64px;flex:1;font-size:19px;font-weight:600}.op-view #alert{font-size:17px;max-width:620px}.op-view #alert h2{font-size:22px}.op-view .acts{margin-top:12px}.op-view #top .acts{margin:0}
+
+/* Dialogs */
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--ink);border:1px solid #3a4758;border-radius:10px;padding:20px}
+dialog::backdrop{background:#05080cc4}dialog h2{font-size:19px}dialog form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:5px;font-weight:500}dialog input,dialog select,dialog button{min-height:42px}
+.check{display:flex;align-items:center;gap:10px}.check input{width:20px;min-height:20px;accent-color:var(--green)}
+#msg{position:fixed;inset:auto 16px calc(18px + env(safe-area-inset-bottom)) auto;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:#10161e;font-weight:500;border-radius:8px;padding:11px 16px;z-index:5;pointer-events:none}
+@media(max-width:1280px){#center{grid-template-columns:270px minmax(0,1fr)}#logbox{grid-column:1/-1}#tools{grid-template-columns:1fr 1fr 1fr auto}.job{grid-template-columns:150px minmax(0,1fr) 140px}.job time{display:none}}
+@media(max-width:1023px){#app{grid-template-columns:64px minmax(0,1fr)}#nav{padding-inline:8px}#nav button{justify-content:center}#nav button span,#brand span,#nav #sync{display:none}#brand{justify-content:center;padding-inline:0}#strip{grid-template-columns:repeat(6,minmax(0,1fr))}#strip .wide{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}#strip>div{padding-inline:11px}#center{grid-template-columns:minmax(0,1fr)}#ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#ops .op{border-top:0;border-left:1px solid var(--line)}}
+@media(max-width:700px){body{font-size:16px}input,select,textarea{font-size:16px;min-height:44px}button,.btn{min-height:44px}#app{display:block}main{padding:14px 14px 100px}#top{padding:12px 14px}#warn{padding-inline:14px}
+#nav{position:fixed;inset:auto 0 0;height:auto;z-index:4;flex-direction:row;border:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}#brand{display:none}#nav button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;min-height:52px}#nav button span{display:block}
+#msg{inset:auto 16px calc(80px + env(safe-area-inset-bottom))}.op-view #msg{bottom:20px}
+#strip{grid-template-columns:repeat(3,minmax(0,1fr))}#strip>div:nth-child(4){border-left:0}#strip>div:nth-child(n+4){border-top:1px solid var(--line)}
+#ops{display:block}#ops .op{border-left:0;border-top:1px solid var(--line)}#tools{grid-template-columns:1fr 1fr}#tools #find,#tools .seg{grid-column:1/-1}.seg button{flex:1}
+.job{grid-template-columns:minmax(0,1fr);gap:6px}.lane{flex-basis:80vw}
+.tbl thead{display:none}.tbl tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.tbl tbody tr:first-child{border:0}.tbl td{display:block;border:0;padding:2px 14px}.tbl td:empty{display:none}.tbl td[data-l]::before{content:attr(data-l) ' ';color:var(--soft)}.tbl .acts{justify-content:flex-start;margin-top:6px}.filters{flex-wrap:wrap}.filters input,.filters select{max-width:none}
+.hero .acts{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header id="top"><div class="w row"><div><h1 id="title">Plow routes</h1><p id="sum">Loading your routes…</p></div><div class="acts" id="stormacts"></div></div><div id="street" aria-label="Stops on this route"></div></header>
-<nav id="nav" aria-label="Views"><div class="w"><button data-a="tab" data-v="board" id="t-board" hidden>Dispatch</button><button data-a="tab" data-v="route" id="t-route">Route</button><button data-a="tab" data-v="customers" id="t-customers" hidden>Customers</button><button data-a="tab" data-v="crew" id="t-crew" hidden>Crew</button><button data-a="tab" data-v="past" id="t-past" hidden>Past storms</button></div></nav>
-<main class="w" id="main"><p id="warn" role="status" hidden></p>
-<div id="pick" hidden><label for="who">Show</label><select id="who"></select></div><div id="list"></div></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-board" viewBox="0 0 24 24"><path d="M3 5h18M3 12h11M3 19h7M18 11v8m-4-4 4 4 4-4"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><path d="m12 3 7 18-7-5-7 5z"/></symbol><symbol id="i-customers" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M6 9v11h12V9M10 20v-6h4v6"/></symbol><symbol id="i-crew" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/></symbol><symbol id="i-past" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1.500A3.300 3.300 0 0 1 17 15M8 19v.01M12 17v.01M16 19v.01M12 21v.01"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.500 20h19zM12 10v5M12 17.500v.01"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol></svg>
+<div id="app">
+<nav id="nav" aria-label="Main" hidden><div id="brand"><i></i><span>Plow Routes</span></div>
+<button data-a="tab" data-v="board" id="t-board" aria-label="Dispatch"><svg class="i"><use href="#i-board"/></svg><span>Dispatch</span></button>
+<button data-a="tab" data-v="route" id="t-route" aria-label="Field view"><svg class="i"><use href="#i-route"/></svg><span>Field</span></button>
+<button data-a="tab" data-v="customers" id="t-customers" aria-label="Customers"><svg class="i"><use href="#i-customers"/></svg><span>Customers</span></button>
+<button data-a="tab" data-v="crew" id="t-crew" aria-label="Operators"><svg class="i"><use href="#i-crew"/></svg><span>Operators</span></button>
+<button data-a="tab" data-v="past" id="t-past" aria-label="Storms"><svg class="i"><use href="#i-past"/></svg><span>Storms</span></button>
+<p id="sync"></p></nav>
+<div><header id="top"><div><h1 id="title">Plow Routes</h1><p id="sum">Loading…</p></div><div class="acts" id="stormacts"></div></header>
+<p id="warn" role="status" hidden></p>
+<main id="list">
+<section id="v-msg"></section>
+<section id="v-board" hidden><div id="b-alert"></div><div id="b-setup"></div><div id="b-main"><div id="strip"></div><ul id="attn"></ul>
+<div id="center"><section class="panel" id="opsbox"><header><h2>Operators</h2><span id="sendall"></span></header><ul id="ops"></ul></section>
+<section class="panel"><header><h2>Assignments</h2><span class="soft" id="acount"></span></header><div id="tools"><input id="find" type="search" placeholder="Search name or address" aria-label="Search assignments"><select id="fstat" aria-label="Filter by status"></select><select id="fop" aria-label="Filter by operator"></select><div class="seg" role="group" aria-label="Layout"><button data-a="mode" data-v="list" id="m-list">List</button><button data-a="mode" data-v="lanes" id="m-lanes">Board</button></div></div><div id="assign"></div></section>
+<section class="panel" id="logbox"><header><h2>Activity</h2></header><ul id="log"></ul></section></div></div></section>
+<section id="v-route" hidden><div id="r-alert"></div><div class="filters" id="pick" hidden><select id="who" aria-label="Show operator"></select></div><div id="r-list"></div></section>
+<section id="v-customers" hidden><div class="row head"><h2>Customers</h2><div class="acts" id="c-acts"></div></div><div class="filters" id="c-tools"><input id="cfind" type="search" placeholder="Search name, address or notes" aria-label="Search customers"><select id="cop" aria-label="Filter by operator"></select></div><div id="c-list"></div></section>
+<section id="v-crew" hidden></section><section id="v-past" hidden></section>
+</main></div></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="form"></form></dialog>
 <div id="msg" role="status" hidden></div>
 <script>
@@ -66,6 +146,8 @@ dialog::backdrop{background:#0a1220a0}dialog form{display:grid;gap:14px;margin-t
 const API='https://script.google.com/macros/s/AKfycbz14ll31t5DQCUQfeye57vQGHJbk_x1vuSKIB8C4vcaKFT5VJw_G2Nh20Pd2cKkq4JIjw/exec';
 const BOOT={key:decodeURIComponent(location.hash.slice(1)),role:''},MAPS='https://www.google.com/maps/dir/?api=1&destination=';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stale=new Set(),timers={},pend={}; // marks shown at once while they save
+let synced=0;
 const S={drivers:[],customers:[],storms:[],jobs:{},disp:{}},got={},busy=new Set(),pastJobs={};
 const linkFor=d=>location.origin+location.pathname+'#'+d.key;
 const keep=k=>{try{k?localStorage.setItem('key',k):localStorage.removeItem('key')}catch{}};
@@ -75,7 +157,7 @@ try{who=localStorage.getItem('who')||'all'}catch{}
 const time=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',day=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
 const now=()=>new Date().toISOString(),say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,5000)};
 const driver=id=>S.drivers.find(d=>d.id===id),eff=c=>cur?.moves?.[c.id]??c.driver,dn=c=>driver(eff(c))?.name||'';
-const key=c=>cur?.id+'_p'+(cur?.pass||1)+'_'+c.id,job=c=>S.jobs[key(c)]||{},st=c=>cur?job(c).status||'todo':'todo';
+const key=c=>cur?.id+'_p'+(cur?.pass||1)+'_'+c.id,job=c=>pend[key(c)]||S.jobs[key(c)]||{},st=c=>cur?job(c).status||'todo':'todo';
 const btn=(a,id,t,cls='',dis=false)=>`<button type="button" data-a="${a}" data-id="${esc(id)}" id="${esc(a+'-'+id)}" class="${cls}" ${dis?'disabled':''}>${t}</button>`;
 function groups(f=c=>c.driver){
   const g=S.drivers.map(d=>({id:d.id,name:d.name,d,stops:S.customers.filter(c=>f(c)===d.id)}));
@@ -87,7 +169,7 @@ async function call(action,arg=null){
   try{const x=await fetch(API,{method:'POST',body:JSON.stringify({key:BOOT.key,action,arg}),credentials:'omit',signal:AbortSignal.timeout(45000)});r=JSON.parse(await x.text())}catch{throw{code:'unavailable'}}
   if(r.error==='denied'){keep('');if(BOOT.role){blocked='This link no longer works. Ask for a new one.';draw()}throw{code:'denied'}}
   if(r.role)BOOT.role=r.role;
-  if(r.state&&(action!=='state'||n>lastWrite)&&n>applied){applied=n;state=r.state;[...subs].forEach(f=>f())}
+  if(r.state&&(action!=='state'||n>lastWrite)&&n>applied){applied=n;state=r.state;synced=Date.now();[...subs].forEach(f=>f())}
   if(r.error)throw{code:r.error};return r.result}
 let seq=0,lastWrite=0,applied=0,state=null;const subs=new Set();
 const mint=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(36).padStart(2,'0')).join('');
@@ -97,7 +179,7 @@ const live=k=>f=>{const g=()=>f(snap(k));subs.add(g);setTimeout(()=>state&&subs.
 const store={doc:mk,collection:k=>({doc:id=>mk(k+'/'+(id||mint())),onSnapshot:live(k),where:(_,__,v)=>({onSnapshot:live(k),get:async()=>({docs:(await call('past',v)).map(d=>({data:()=>d}))})})})};
 async function poll(){if(!document.hidden&&!busy.size)try{await call('state');stale.delete('poll')}catch(e){if(e.code!=='denied')stale.add('poll')}warn();if(!blocked)setTimeout(poll,15000)}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
-const told=t=>({sent:'Email sent '+time(t.mailedAt),failed:'Email failed. '+(t.why||''),noaddress:'No email: add an address in Crew',badaddress:'No email: the address in Crew isn’t valid',sending:'Email not confirmed yet'})[t.mail]||'Email not sent';
+const told=t=>({sent:'Email sent '+time(t.mailedAt),failed:'Email failed. '+(t.why||''),noaddress:'No email: add an address in Operators',badaddress:'No email: the address in Operators isn’t valid',sending:'Email not confirmed yet'})[t.mail]||'Email not sent';
 const plan=()=>groups(eff),sent=id=>cur?S.disp[cur.id+'_p'+(cur.pass||1)+'_'+id]:null;
 const routes=()=>S.drivers.map(d=>({id:d.id,name:d.name,sent:sent(d.id),stops:(sent(d.id)?.stops||[]).map(i=>S.customers.find(c=>c.id===i)).filter(c=>c&&eff(c)===d.id)}));
 const shown=()=>routes().filter(g=>who==='all'||g.id===who);
@@ -108,46 +190,6 @@ async function save(path,fn,ok){
   catch(e){say(e?.code==='quota_exceeded'?'Storage is full. Delete old customers, then try again.':e?.code==='invalid_argument'?'Not saved. That stop or storm changed. Check the list and try again.':'Not saved. Check your signal and try again.');return false}
   finally{busy.delete(path);draw()}}
 
-function house(s,i){
-  const roofs=['#e9eef7','#dfe7f4','#f6f8fc'],wall=['#c9543f','#e3c37c','#7fa3a0','#d9dde4'][i%4],clear=s==='done';
-  return `<svg viewBox="0 0 86 96" aria-hidden="true"><path d="M0 72Q24 62 86 68V96H0Z" fill="#fff"/><path d="M8 38H54V74H8Z" fill="${wall}"/><path d="M54 48H78V74H54Z" fill="${wall}"/><path d="M54 48H78V74H54Z" fill="#0002"/><path d="M3 40L31 15 59 40Z" fill="#33415c"/><path d="M1 39Q15 24 31 11 47 24 61 39 52 43 44 37 34 43 26 37 14 44 1 39Z" fill="${roofs[i%3]}"/><path d="M51 47H81V52H51Z" fill="#fff"/><path d="M15 48H27V59H15Z" fill="${clear?'#29344a':'#ffe08a'}"/><path d="M35 50H45V74H35Z" fill="#33415c"/><path d="M58 56H75V74H58Z" fill="#f4f4f1"/><path d="M58 62H75M58 68H75" stroke="#a9b0bb"/><path d="M57 74H76L82 96H52Z" fill="${clear?'#2a303a':'#dbe6f8'}"/>${
-  clear?'<path d="M50 96L55 75" stroke="#dbe6f8" stroke-width="4"/>':s==='plowing'?'<path d="M56 78H78V91H56Z" fill="#ff7a1f"/><path d="M60 72H74V80H60Z" fill="#14213a"/><path d="M51 88H83V94H51Z" fill="#ffd21f"/>':s==='skipped'?'<path d="M59 78L75 92M75 78L59 92" stroke="#b3261e" stroke-width="4"/>':'<path d="M55 84Q63 74 71 82 78 78 81 90L82 96H52Z" fill="#fff"/>'}</svg>`}
-const label={todo:'Not started',plowing:'Plowing now',done:'Done',skipped:'Skipped'};
-
-function stop(c){
-  const s=st(c),j=job(c),b=busy.has('job'+c.id)||!jobsReady;
-  const info=s==='plowing'?`Plowing since ${time(j.startedAt)}`:s==='done'?`Done at ${time(j.doneAt)}${j.driverName?' by '+esc(j.driverName):''}`:s==='skipped'?`Skipped at ${time(j.doneAt)}${j.reason?': '+esc(j.reason):''}`:'';
-  const acts=!cur?'':s==='todo'?btn('skip',c.id,'Skip','quiet',b)+btn('start',c.id,'Start','big',b):s==='plowing'?btn('undo',c.id,'Undo','quiet',b)+btn('skip',c.id,'Skip','quiet',b)+btn('done',c.id,'Done','big go',b):btn('undo',c.id,'Undo','quiet',b);
-  return `<li class="stop ${s==='plowing'?'on':s==='todo'?'':'off'}" id="stop-${esc(c.id)}"><div><h3>${esc(c.name)}</h3><p><a target="_blank" rel="noopener" href="${MAPS}${encodeURIComponent(c.address)}">${esc(c.address)}</a>${c.phone?` · <a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>`:''}</p>${c.notes?`<p class="note">${esc(c.notes)}</p>`:''}${info?`<p class="state">${info}</p>`:''}</div><div class="acts">${acts}</div></li>`}
-
-function setup(){return `<div class="empty"><h2>Get ready for the next storm</h2><ol class="steps">
-<li><div><b>Add your operators</b><small>${S.drivers.length?S.drivers.length+' added':'Include yourself if you plow'}</small></div>${btn('adddriver','setup','Add operator',S.drivers.length?'':'go')}</li>
-<li><div><b>Add your customers</b><small>${S.customers.length?S.customers.length+' added':'One at a time, or paste a whole list'}</small></div>${btn('addcust','setup','Add customer',S.drivers.length&&!S.customers.length?'go':'')}</li>
-<li><div><b>Start a storm</b><small>Then dispatch each route to its operator</small></div>${btn('storm','setup','Start storm','',!S.customers.length)}</li></ol></div>`}
-
-function vRoute(){
-  if(!cur)return '<div class="empty"><h2>No storm running</h2><p>Your stops appear here when a route is dispatched to you.</p></div>';
-  let h='';
-  for(const g of shown()){if(!g.sent&&who==='all')continue;
-    const by=a=>g.stops.filter(c=>a.includes(st(c))),left=by(['todo','plowing']).length;
-    h+=`<section><div class="row"><h2>${esc(g.name)}</h2><p>${g.sent?left?left+' left':g.stops.length?'All clear':'':''}</p></div>${g.stops.length?`<ol>${[...by(['plowing']),...by(['todo']),...by(['done','skipped'])].map(stop).join('')}</ol>`:`<p>${g.sent?'No stops on this route right now.':'Not dispatched yet. Stops appear here as soon as they are.'}</p>`}</section>`}
-  return h||'<div class="empty"><h2>Waiting for dispatch</h2><p>Stops appear here as soon as a route is sent.</p></div>'}
-function card(c){
-  const s=st(c),j=job(c),free=s==='todo',e=driver(eff(c))?eff(c):'';
-  return `<li class="card" id="card-${esc(c.id)}" data-c="${esc(c.id)}" draggable="${free}"><b>${esc(c.name)}</b><p>${esc(c.address)}</p>${s!=='todo'?`<p class="state">${label[s]}${j.doneAt?' at '+time(j.doneAt):j.startedAt?' since '+time(j.startedAt):''}${j.reason?': '+esc(j.reason):''}</p>`:`<select data-move="${esc(c.id)}" id="mv-${esc(c.id)}" aria-label="Operator for ${esc(c.name)}"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${d.id===e?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`}</li>`}
-const people=n=>n+(n===1?' operator':' operators');
-function alertCard(){
-  const a=state?.alert;if(!a)return'';const got=id=>state.acks.find(k=>k.driver===id);
-  if(!owner){const k=got(S.drivers[0]?.id),b=busy.has('answer');
-    return `<div id="alert"><h2>${a.test?'Test alert':'Snow alert'}</h2>${a.test?'<p><b>This is only a test. You don’t need to go anywhere.</b></p>':''}${k?`<p class="state">You answered: ${k.answer==='yes'?'I’ll be there':'I can’t make it'} (${time(k.at)})</p>`:''}<div class="acts">${k?.answer==='yes'?'':btn('yes',a.id,'I’ll be there','big go',b)}${k?.answer==='no'?'':btn('no',a.id,'I can’t make it','big',b)}</div><p class="text">${esc(a.text)}</p></div>`}
-  const rows=Object.entries(a.sent).filter(([id])=>driver(id)),n=v=>rows.filter(([id])=>got(id)?.answer===v).length,wait=rows.length-n('yes')-n('no');
-  return `<div id="alert"><div class="row"><h2>${a.test?'Test alert':'Snow alert'} sent ${time(a.sentAt)}</h2>${btn('closealert','x','Close alert','',busy.has('alert'))}</div><p>${n('yes')} coming, ${n('no')} can’t make it, ${wait} not answered</p><ul>${rows.map(([id,m])=>{const k=got(id);return `<li><b>${esc(driver(id).name)}</b>: ${k?(k.answer==='yes'?'Coming':'Can’t make it')+' ('+time(k.at)+')':m==='sent'?'No answer yet':m==='noaddress'?'Not sent, no email address in Crew':'Email failed. '+esc(m)}</li>`}).join('')}</ul></div>`}
-function vBoard(){
-  if(!S.customers.length||!S.drivers.length)return setup();
-  const g=plan(),n=g.filter(changed).length;
-  return `<div class="row"><div><h2>Dispatch board</h2><p>${cur?'Drag stops between operators. Moves apply to this storm only.':'No storm running. Moves here change the regular routes.'}</p></div>${cur?btn('sendall','x',n?`Dispatch ${n} ${n===1?'route':'routes'}`:'All routes sent','go',!n||!dispReady||busy.has('dispatch')):''}</div>
-  <div id="board">${g.filter(x=>x.d||x.stops.length).map(x=>{const t=sent(x.id),ch=cur&&changed(x),done=x.stops.filter(c=>['done','skipped'].includes(st(c))).length;
-    return `<section class="col" data-col="${esc(x.d?x.id:'')}"><h2>${esc(x.name)}</h2><p>${cur?done+' of '+x.stops.length+' finished':x.stops.length+(x.stops.length===1?' stop':' stops')}</p>${x.d&&cur?`<p class="${ch&&t?'chg':''}">${t?ch?'Changed since dispatch':'Dispatched '+time(t.sentAt):'Not dispatched'}</p>${t?`<p>${esc(told(t))}</p>`:''}${ch?btn('send',x.id,t?'Send update':'Dispatch','go',!dispReady||busy.has('dispatch')):t&&t.mail!=='sent'?btn('remail',x.id,'Send email again','',busy.has('dispatch')||!x.d.email)+btn('copytext',x.id,'Copy text message'):''}`:''}<ul>${x.stops.map(card).join('')}</ul></section>`}).join('')}</div>`}
 function move(id,to){
   const c=S.customers.find(x=>x.id===id);if(!c||st(c)!=='todo'||(driver(eff(c))?eff(c):'')===to)return;
   if(cur)save('move',()=>db.doc('storms/'+cur.id).update({moves:{[id]:to}}));else save('move',()=>db.doc('customers/'+id).update({driver:to}))}
@@ -158,65 +200,179 @@ async function dispatch(ids){
     const text=`${was?'Route update':'Plow dispatch'}: ${cur.name}, pass ${pass}. ${g.name}, you have ${left.length} ${left.length===1?'stop':'stops'} to do.${left[0]?' First: '+left[0].address+'.':''} Open your route: ${linkFor(g.d)}`;
     const row={sid:cur.id,pass,driver:id,stops:g.stops.map(c=>c.id),sentAt:now(),text,subject:`${was?'Route update':'Plow dispatch'}: ${cur.name}, pass ${pass}`,mail:'sending'};
     const res=await call('dispatch',{id:cur.id+'_p'+pass+'_'+id,row});k++;if(res.mail!=='sent')bad++;}});
-  if(k===total)say(`${k} ${k===1?'route':'routes'} dispatched${bad?`. ${bad} ${bad===1?'email':'emails'} not sent; see the board`:', emails sent'}`)}
+  if(k===total)say(`${k} ${k===1?'route':'routes'} dispatched${bad?`. ${bad} ${bad===1?'email':'emails'} not sent; see Dispatch`:', emails sent'}`)}
 async function remail(id){let res;if(await save('dispatch',async()=>{res=await call('dispatch',{id:sent(id).id,row:null})}))say(told(res))}
-function vCustomers(){
-  let h=`<div class="row"><h2>Customers</h2><div class="acts">${btn('paste','x','Paste a list')}${btn('addcust','x','Add customer','go')}</div></div>`;
-  if(!S.customers.length)return h+'<div class="empty"><p>No customers yet. Add one, or paste a list with one customer per line.</p></div>';
-  for(const g of groups()){if(!g.stops.length)continue;
-    h+=`<section><h2>${esc(g.name)}</h2><ol>${g.stops.map((c,i)=>`<li class="stop"><div><h3>${i+1}. ${esc(c.name)}</h3><p>${esc(c.address)}</p>${c.notes?`<p class="note">${esc(c.notes)}</p>`:''}</div><div class="acts">${btn('up',c.id,'Up','',!i||busy.has('order'))}${btn('down',c.id,'Down','',i===g.stops.length-1||busy.has('order'))}${btn('editcust',c.id,'Edit')}</div></li>`).join('')}</ol></section>`}
+/* ---------- Screens ---------- */
+const put=(id,h)=>{const e=$(id);if(e.dataset.h!==h||!e.firstChild&&h){e.innerHTML=h;e.dataset.h=h}};
+const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const count=(n,w)=>n+' '+w+(n===1?'':'s'),people=n=>count(n,'operator');
+const pct=(a,b)=>b?Math.round(a/b*100):0,bar=(a,b)=>`<div class="bar"><i style="width:${pct(a,b)}%"></i></div>`;
+const over_=c=>['done','skipped'].includes(st(c)),pri=c=>c.priority?'<span class="pri">Priority</span>':'';
+const span=(a,b)=>{const m=Math.max(0,Math.round((new Date(b||Date.now())-new Date(a))/6e4));return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
+const tel=p=>`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">${esc(p)}</a>`;
+let mode='list';try{mode=localStorage.getItem('mode')||'list'}catch{}
+
+// Where one stop stands for the dispatcher: "todo" is split by whether its operator has been sent it.
+const inRoute=c=>!!sent(eff(c))?.stops.includes(c.id);
+const ds=c=>!cur?'idle':st(c)!=='todo'?st(c):inRoute(c)?'sent':'pending';
+const dsName={idle:'No storm',pending:'Waiting for dispatch',sent:'Dispatched',plowing:'In progress',done:'Completed',skipped:'Skipped'};
+const mark_=(k,t)=>`<span class="st ${k}">${t}</span>`;
+const ack=id=>state?.alert?state.acks?.find(k=>k.driver===id):null;
+function opState(g){
+  const t=sent(g.id),left=g.stops.filter(c=>!over_(c));
+  if(ack(g.id)?.answer==='no')return['cant','Can’t make it'];
+  if(!cur)return['avail','Available'];
+  if(g.stops.some(c=>st(c)==='plowing'))return['working','Working'];
+  if(changed(g))return t?['unsent','Update not sent']:['pending','Not dispatched'];
+  if(t&&left.length)return['sent','Dispatched'];
+  if(t&&g.stops.length)return['finished','Finished'];
+  return['avail','Available']}
+
+function setup(){return `<div class="empty"><h2>Get ready for the next storm</h2><ol class="steps">
+<li><div><b>Add your operators</b><small>${S.drivers.length?S.drivers.length+' added':'Include yourself if you plow'}</small></div>${btn('adddriver','setup','Add operator',S.drivers.length?'':'go')}</li>
+<li><div><b>Add your customers</b><small>${S.customers.length?S.customers.length+' added':'One at a time, or paste a whole list'}</small></div>${btn('addcust','setup','Add customer',S.drivers.length&&!S.customers.length?'go':'')}</li>
+<li><div><b>Start a storm</b><small>Then dispatch each route to its operator</small></div>${btn('storm','setup','Start storm','',!S.customers.length)}</li></ol></div>`}
+
+function alertCard(){
+  const a=state?.alert;if(!a)return'';const got=id=>state.acks.find(k=>k.driver===id),cls=a.test?'test':'';
+  if(!owner){const k=got(S.drivers[0]?.id),b=busy.has('answer');
+    return `<div id="alert" class="${cls}"><h2>${a.test?'Test alert':'Snow alert'}</h2>${a.test?'<p><b>This is only a test. You don’t need to go anywhere.</b></p>':''}${k?`<p>You answered: <b>${k.answer==='yes'?'I’ll be there':'I can’t make it'}</b> (${time(k.at)})</p>`:''}<div class="acts">${k?.answer==='yes'?'':btn('yes',a.id,'I’ll be there','done',b)}${k?.answer==='no'?'':btn('no',a.id,'I can’t make it','',b)}</div>${k?`<details><summary>Read the alert again</summary><p class="text">${esc(a.text)}</p></details>`:`<p class="text">${esc(a.text)}</p>`}</div>`}
+  const rows=Object.entries(a.sent).filter(([id])=>driver(id)),n=v=>rows.filter(([id])=>got(id)?.answer===v).length,wait=rows.length-n('yes')-n('no');
+  return `<div id="alert" class="${cls}"><div class="row"><h2>${a.test?'Test alert':'Snow alert'} sent ${time(a.sentAt)}: ${n('yes')} coming, ${n('no')} can’t make it, ${wait} not answered</h2>${btn('closealert','x','Close alert','',busy.has('alert'))}</div><ul>${rows.map(([id,m])=>{const k=got(id);return `<li><b>${esc(driver(id).name)}</b> ${k?mark_(k.answer==='yes'?'done':'cant',(k.answer==='yes'?'Coming':'Can’t make it')+', '+time(k.at)):m==='sent'?mark_('pending','No answer yet'):mark_('cant',m==='noaddress'?'Not sent, no email address':'Email failed. '+esc(m))}</li>`}).join('')}</ul></div>`}
+
+function vStrip(g){
+  const all=g.flatMap(x=>x.stops),n=f=>all.filter(f).length,ops=g.filter(x=>x.d),s=ops.map(opState).map(x=>x[0]);
+  const done=n(c=>st(c)==='done'),skip=n(c=>st(c)==='skipped'),out=all.length-done-skip,wait=cur?n(c=>ds(c)==='pending'):0;
+  const busyOps=cur?ops.filter(x=>sent(x.id)&&routes().find(r=>r.id===x.id).stops.some(c=>!over_(c))).length:0;
+  const cell=(v,t,k='')=>`<div class="${k}"><b>${v}</b><span>${t}</span></div>`;
+  return cell(ops.length,'Operators')+cell(s.filter(x=>x==='avail'||x==='finished').length,'Available')+cell(busyOps,'Dispatched')+cell(s.filter(x=>x==='working').length,'Working now',s.includes('working')?'ok':'')+cell(wait,'Waiting for dispatch',wait?'hot':'')+cell(cur?skip:0,'Skipped',skip?'bad':'')+
+    `<div class="wide"><b>${cur?done:0} <span>of ${all.length} completed, ${cur?out:0} outstanding</span></b>${bar(done,all.length)}</div>`}
+function vAttn(g){
+  if(!cur)return'';const li=(t,b='',red=false)=>`<li class="${red?'red':''}">${ico('warn')}<span>${t}</span>${b.replace(' id="',' id="at-')}</li>`;let h='';
+  for(const x of g){const left=x.stops.filter(c=>!over_(c)).length,t=sent(x.id);if(!left)continue;
+    if(!x.d){h+=li(`${count(left,'stop')} with no operator`,btn('showop','none','Show'),true);continue}
+    if(ack(x.id)?.answer==='no')h+=li(`${esc(x.name)} can’t make it and still has ${count(left,'stop')}`,btn('showop',x.id,'Reassign'),true);
+    if(!x.d.email)h+=li(`${esc(x.name)} has no email address, so dispatches can’t reach them`,btn('editdriver',x.id,'Add email'),true);
+    else if(t&&t.mail!=='sent')h+=li(`${esc(x.name)}: ${esc(told(t))}`,'',true)}
   return h}
-const vCrew=()=>`<div class="row"><h2>Crew</h2>${btn('adddriver','x','Add operator','go')}</div><p>Operators with an email address get a message from your Gmail each time you dispatch. Each operator has a private link that opens only their route.</p>`+(S.drivers.length?`<ul>${S.drivers.map(d=>{const n=S.customers.filter(c=>c.driver===d.id).length;return `<li class="stop"><div><h3>${esc(d.name)}</h3><p>${n} ${n===1?'stop':'stops'} · ${d.email?esc(d.email):'No email address'}</p></div><div class="acts">${btn('link',d.id,'Copy link')}${btn('editdriver',d.id,'Edit')}</div></li>`}).join('')}</ul>`:'<div class="empty"><p>No operators yet. Include yourself if you plow.</p></div>');
+function vOps(g){
+  return g.filter(x=>x.d).map(x=>{const t=sent(x.id),ch=cur&&changed(x),[k,n]=opState(x),done=x.stops.filter(over_).length,b=!dispReady||busy.has('dispatch');
+    return `<li class="op col" data-col="${esc(x.id)}"><div class="row"><h3>${esc(x.name)}</h3>${mark_(k,n)}</div>${cur?bar(done,x.stops.length)+`<p>${done} of ${count(x.stops.length,'stop')} finished</p>`:`<p>${count(x.stops.length,'stop')} on the regular route</p>`}${t?`<p>Dispatched ${time(t.sentAt)}. ${esc(told(t))}</p>`:''}${
+      ch?`<div class="acts">${btn('send',x.id,busy.has('dispatch')?'Sending…':t?'Send update':'Dispatch','pend',b)}</div>`:t&&t.mail!=='sent'?`<div class="acts">${btn('remail',x.id,'Send email again','',b||!x.d.email)}${btn('copytext',x.id,'Copy message')}</div>`:''}</li>`}).join('')}
+const mover=c=>{const e=driver(eff(c))?eff(c):'';return `<select data-move="${esc(c.id)}" id="mv-${esc(c.id)}" aria-label="Operator for ${esc(c.name)}"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${d.id===e?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`};
+const when=c=>{const j=job(c),t=j.doneAt||j.startedAt||(ds(c)==='sent'?sent(eff(c)).sentAt:'');return t?time(t):''};
+function hits(){
+  const q=$('find').value.trim().toLowerCase(),s=$('fstat').value,o=$('fop').value;
+  return S.customers.filter(c=>(!q||[c.name,c.address,c.notes].join(' ').toLowerCase().includes(q))&&(!s||(s==='priority'?c.priority:s==='open'?!over_(c):ds(c)===s))&&(!o||(driver(eff(c))?eff(c):'none')===o))}
+function vAssign(g){
+  const h=hits(),rank={plowing:0,pending:1,sent:2,idle:2,skipped:3,done:4};
+  $('acount').textContent=h.length===S.customers.length?count(h.length,'stop'):`${h.length} of ${count(S.customers.length,'stop')}`;
+  if(!h.length)return '<p class="none">No stops match. Clear the search or filters.</p>';
+  if(mode==='lanes')return `<div id="board">${g.filter(x=>x.d||x.stops.length).map(x=>{const l=x.stops.filter(c=>h.includes(c));return `<section class="lane col" data-col="${esc(x.d?x.id:'')}"><header class="row"><h3>${esc(x.name)}</h3><span class="soft">${l.length}</span></header><ul>${l.map(c=>`<li class="card" data-c="${esc(c.id)}" draggable="${st(c)==='todo'}"><b>${esc(c.name)}</b>${pri(c)}<p>${esc(c.address)}</p>${mark_(ds(c),dsName[ds(c)]+(when(c)?' '+when(c):''))}${st(c)==='todo'?mover(c):''}</li>`).join('')}</ul></section>`}).join('')}</div>`;
+  const pos=c=>S.drivers.findIndex(d=>d.id===eff(c));
+  return `<ul>${[...h].sort((a,b)=>rank[ds(a)]-rank[ds(b)]||!!b.priority-!!a.priority||pos(a)-pos(b)).map(c=>{const s=ds(c),j=job(c);return `<li class="job card ${s}" data-c="${esc(c.id)}" draggable="${st(c)==='todo'}">${mark_(s,dsName[s])}<div><b>${esc(c.name)}</b>${pri(c)}<p>${esc(c.address)}${j.reason?'. '+esc(j.reason):''}</p></div>${st(c)==='todo'?mover(c):`<span>${esc(j.driverName||dn(c)||'Unassigned')}</span>`}<time>${when(c)}</time></li>`}).join('')}</ul>`}
+function vLog(){
+  const e=[],add=(t,x,red)=>t&&e.push([t,x,red]),nm=id=>esc(driver(id)?.name||'A removed operator');
+  if(cur)add(cur.startedAt,`Storm started: ${esc(cur.name)}`);
+  for(const d of Object.values(S.disp)){add(d.sentAt,`Route sent to ${nm(d.driver)}, ${count(d.stops.length,'stop')}${d.pass>1?', pass '+d.pass:''}`);if(d.mail==='failed')add(d.mailedAt,`Email to ${nm(d.driver)} failed`,true)}
+  for(const j of Object.values(S.jobs)){const w=esc(j.driverName||'Unassigned');add(j.startedAt,`${w} started ${esc(j.name)}`);if(j.doneAt)add(j.doneAt,j.status==='done'?`${w} completed ${esc(j.name)}`:`${w} skipped ${esc(j.name)}${j.reason?': '+esc(j.reason):''}`,j.status==='skipped')}
+  if(state?.alert){add(state.alert.sentAt,`${state.alert.test?'Test alert':'Snow alert'} sent to ${people(Object.values(state.alert.sent).filter(x=>x==='sent').length)}`);for(const k of state.acks)add(k.at,`${nm(k.driver)} ${k.answer==='yes'?'is coming':'can’t make it'}`,k.answer==='no')}
+  return e.length?e.sort((a,b)=>b[0].localeCompare(a[0])).slice(0,40).map(([t,x,r])=>`<li><time>${time(t)}</time><span class="${r?'red':''}">${x}</span></li>`).join(''):'<li class="none" style="display:block">Dispatches, starts and completed stops appear here during a storm.</li>'}
+
+/* Field view: what an operator sees on their phone */
+function vRoute(){
+  if(!cur)return '<div class="empty"><h2>No storm running</h2><p>Your stops appear here when a route is dispatched to you.</p></div>';
+  let h='';
+  for(const g of shown()){if(!g.sent&&who==='all')continue;
+    const by=a=>g.stops.filter(c=>a.includes(st(c))),todo=[...by(['plowing']),...by(['todo'])],past=by(['done','skipped']);
+    h+=`<section class="field"><header><div class="row"><h2>${esc(g.name)}</h2><span class="soft">${g.stops.length?past.length+' of '+g.stops.length+' finished':''}</span></div>${g.stops.length?bar(past.length,g.stops.length):''}</header>${
+      !g.sent?'<p class="soft">Not dispatched yet. Stops appear here as soon as they are.</p>':!g.stops.length?'<p class="soft">No stops on this route right now.</p>':todo.length?hero(todo[0]):`<div class="hero plowing">${mark_('done','All clear')}<h3>Every stop is finished</h3><p class="soft">Dispatch can see it. New stops appear here.</p></div>`}${
+      todo.length>1?`<div class="next"><h2>Up next</h2><ol>${todo.slice(1).map(small).join('')}</ol></div>`:''}${past.length?`<div class="next"><h2>Finished</h2><ol>${past.map(small).join('')}</ol></div>`:''}</section>`}
+  return h||'<div class="empty"><h2>Waiting for dispatch</h2><p>Stops appear here as soon as a route is sent.</p></div>'}
+const lock=c=>busy.has('job'+c.id)||!jobsReady,go=c=>`${MAPS}${encodeURIComponent(c.address)}`;
+function hero(c){
+  const s=st(c),b=lock(c),on=s==='plowing';
+  return `<div class="hero ${s}" id="stop-${esc(c.id)}">${on?mark_('plowing','In progress since '+time(job(c).startedAt)):mark_('sent','Next stop')}<h3>${esc(c.name)}${pri(c)}</h3><p class="addr">${esc(c.address)}</p>${c.notes?`<p class="note">${esc(c.notes)}</p>`:''}<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${go(c)}">${ico('route')}Directions</a>${c.phone?`<a class="btn" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${ico('phone')}Call</a>`:''}</div>${on?btn('done',c.id,b?'Saving…':'Done','big done',b):btn('start',c.id,b?'Saving…':'Start','big go',b)}<div class="acts">${on?btn('undo',c.id,'Undo','',b):''}${btn('skip',c.id,'Skip this stop','',b)}</div></div>`}
+function small(c){
+  const s=st(c),j=job(c),b=lock(c),fin=over_(c);
+  return `<li id="stop-${esc(c.id)}"><div><h3>${esc(c.name)}${pri(c)}</h3><p>${fin?esc(c.address):`<a target="_blank" rel="noopener" href="${go(c)}">${esc(c.address)}</a>`}</p>${s==='todo'?'':mark_(s,s==='plowing'?'In progress since '+time(j.startedAt):s==='done'?`Done at ${time(j.doneAt)}${j.driverName?' by '+esc(j.driverName):''}`:`Skipped at ${time(j.doneAt)}`)}${s==='skipped'&&j.reason?`<p>${esc(j.reason)}</p>`:''}</div><div class="acts" style="margin:0">${s==='todo'?btn('skip',c.id,'Skip','quiet',b)+btn('start',c.id,'Start','',b):s==='plowing'?btn('undo',c.id,'Undo','quiet',b)+btn('skip',c.id,'Skip','quiet',b)+btn('done',c.id,'Done','done',b):btn('undo',c.id,'Undo','',b)}</div>${!fin&&c.notes?`<p class="note">${esc(c.notes)}</p>`:''}</li>`}
+
+function vCustomers(){
+  if(!S.customers.length)return '<div class="empty"><p>No customers yet. Add one, or paste a list with one customer per line.</p></div>';
+  const q=$('cfind').value.trim().toLowerCase(),o=$('cop').value,cut=!!q;let h='';
+  for(const g of groups()){if(o&&o!==g.id)continue;const l=g.stops.filter(c=>!q||[c.name,c.address,c.notes,c.phone].join(' ').toLowerCase().includes(q));if(!l.length)continue;
+    h+=`<section class="panel"><header><h2>${esc(g.name)}</h2><span class="soft">${count(l.length,'customer')}</span></header><table class="tbl"><tbody>${l.map(c=>{const i=g.stops.indexOf(c);return `<tr><td style="width:44px" class="soft">${i+1}</td><td style="width:28%"><b>${esc(c.name)}</b>${pri(c)}${c.phone?`<small>${tel(c.phone)}</small>`:''}</td><td>${esc(c.address)}${c.notes?`<small>${esc(c.notes)}</small>`:''}</td><td style="width:190px">${cur?mark_(ds(c),dsName[ds(c)]+(over_(c)?' '+when(c):'')):''}</td><td style="width:1%"><div class="acts">${cut?'':btn('up',c.id,'Up','',!i||busy.has('order'))+btn('down',c.id,'Down','',i===g.stops.length-1||busy.has('order'))}${btn('editcust',c.id,'Edit')}</div></td></tr>`}).join('')}</tbody></table></section>`}
+  return h||'<p class="none">No customers match. Clear the search or filter.</p>'}
+function vCrew(){
+  const g=plan();
+  return `<div class="row head"><div><h2>Operators</h2><p class="soft">Each operator gets dispatch emails and a private link that opens only their route.</p></div>${btn('adddriver','x','Add operator','go')}</div>`+(S.drivers.length?`<section class="panel"><table class="tbl"><thead><tr><th>Operator</th><th>Status</th><th>Contact</th><th>Stops</th><th></th></tr></thead><tbody>${S.drivers.map(d=>{const x=g.find(y=>y.id===d.id),[k,n]=opState(x);return `<tr><td><b>${esc(d.name)}</b></td><td>${mark_(k,n)}</td><td>${d.email?esc(d.email):'<span style="color:var(--red)">No email address</span>'}${d.phone?`<small>${tel(d.phone)}</small>`:''}</td><td>${cur?`${x.stops.filter(over_).length} of ${x.stops.length} finished`:count(x.stops.length,'stop')}</td><td style="width:1%"><div class="acts">${btn('link',d.id,'Copy link')}${btn('editdriver',d.id,'Edit')}</div></td></tr>`}).join('')}</tbody></table></section>`:'<div class="empty"><p>No operators yet. Include yourself if you plow.</p></div>')}
+
 function vPast(){
-  const old=S.storms.filter(s=>s.endedAt);
-  return '<h2>Past storms</h2>'+(old.length?`<ul>${old.map(s=>{const j=pastJobs[s.id],o=openPast===s.id;return `<li class="stop"><div><h3>${esc(s.name)}</h3><p>${day(s.startedAt)}, ${s.pass||1} ${(s.pass||1)===1?'pass':'passes'}</p></div><div class="acts">${o&&j?.length?btn('copy',s.id,'Copy list'):''}${btn('past',s.id,o?'Hide stops':'Show stops')}</div>${o?`<div>${!j?'Loading…':j.length?lines(j).map(l=>`<p>${esc(l)}</p>`).join(''):'<p>No stops were marked.</p>'}</div>`:''}</li>`}).join('')}</ul>`:'<div class="empty"><p>When you end a storm, its record appears here: each stop, who plowed it and when.</p></div>')}
+  const old=S.storms.filter(s=>s.endedAt),fact=(k,v)=>`<span><span class="soft">${k}</span> <b>${v}</b></span>`;let h='<div class="row head"><h2>Storms</h2></div>';
+  if(cur){const all=S.customers,n=s=>all.filter(c=>st(c)===s).length,o=plan().filter(x=>x.d&&opState(x)[0]==='working').length;
+    h+=`<section class="panel"><header><h2>${esc(cur.name)}</h2>${mark_('working','Running')}</header><div class="facts">${fact('Started',day(cur.startedAt)+', '+time(cur.startedAt))}${fact('Running for',span(cur.startedAt))}${fact('Pass',cur.pass||1)}${fact('Snow alert',state?.alert?(state.alert.test?'Test sent ':'Sent ')+time(state.alert.sentAt):'None open')}${fact('Completed',n('done'))}${fact('Outstanding',all.length-n('done')-n('skipped'))}${fact('Skipped',n('skipped'))}${fact('Working now',people(o))}</div></section>`}
+  for(const s of old){const j=pastJobs[s.id],o=openPast===s.id,n=k=>j.filter(x=>x.status===k).length;
+    h+=`<section class="panel"><header><div><h2>${esc(s.name)}</h2><span class="soft">${day(s.startedAt)}, ${time(s.startedAt)} to ${day(s.endedAt)===day(s.startedAt)?'':day(s.endedAt)+', '}${time(s.endedAt)}. ${span(s.startedAt,s.endedAt)}, ${(s.pass||1)===1?'1 pass':s.pass+' passes'}</span></div><div class="acts">${o&&j?.length?btn('copy',s.id,'Copy list'):''}${btn('past',s.id,o?'Close report':'Open report')}</div></header>${!o?'':!j?'<p class="none">Loading…</p>':!j.length?'<p class="none">No stops were marked during this storm.</p>':`<div class="facts">${fact('Completed',n('done'))}${fact('Skipped',n('skipped'))}${fact('Started, not finished',n('plowing'))}${fact('Operators',new Set(j.map(x=>x.driverName).filter(Boolean)).size)}</div><table class="tbl"><thead><tr><th>Stop</th><th>Result</th><th>Operator</th><th>Started</th><th>Finished</th><th>Pass</th></tr></thead><tbody>${[...j].sort((a,b)=>a.pass-b.pass||String(a.doneAt||a.startedAt).localeCompare(String(b.doneAt||b.startedAt))).map(x=>`<tr><td><b>${esc(x.name)}</b><small>${esc(x.address)}</small></td><td>${mark_(x.status==='plowing'?'pending':x.status,x.status==='plowing'?'Not finished':dsName[x.status])}${x.reason?`<small>${esc(x.reason)}</small>`:''}</td><td data-l="Operator">${esc(x.driverName||'Unassigned')}</td><td data-l="Started">${time(x.startedAt)}</td><td data-l="Finished">${time(x.doneAt)}</td><td data-l="Pass">${esc(x.pass)}</td></tr>`).join('')}</tbody></table>`}</section>`}
+  return h+(old.length||cur?'':'<div class="empty"><p>When you end a storm, its report appears here: each stop, who plowed it and when.</p></div>')}
 const lines=j=>[...j].sort((a,b)=>a.pass-b.pass||String(a.doneAt||a.startedAt).localeCompare(String(b.doneAt||b.startedAt))).map(x=>`Pass ${x.pass}: ${x.name}, ${x.address}. ${x.status==='done'?'Done '+day(x.doneAt)+' '+time(x.doneAt)+(x.driverName?' by '+x.driverName:''):x.status==='skipped'?'Skipped'+(x.reason?' ('+x.reason+')':''):'Started '+time(x.startedAt)+', not finished'}`);
 
+const VIEWS=['msg','board','route','customers','crew','past'];
+const view=v=>{for(const x of VIEWS)$('v-'+x).hidden=x!==v};
+function options(id,list){const h=list.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join(''),e=$(id);if(e.dataset.o!==h){const v=e.value;e.innerHTML=h;e.dataset.o=h;e.value=list.some(x=>x[0]===v)?v:list[0][0]}}
 function draw(){
   if(drag||document.activeElement?.dataset?.move){late=true;return}late=false;
   const f=document.activeElement?.id;
-  if(!owner)tab='route';document.body.classList.toggle('wide',tab==='board');
-  for(const v of['board','customers','crew','past'])$('t-'+v).hidden=!owner;
-  for(const v of['board','route','customers','crew','past'])v===tab?$('t-'+v).setAttribute('aria-current','page'):$('t-'+v).removeAttribute('aria-current');
+  if(!owner)tab='route';document.body.classList.toggle('op-view',!owner);$('nav').hidden=!owner;
+  for(const v of VIEWS.slice(1))v===tab?$('t-'+v).setAttribute('aria-current','page'):$('t-'+v).removeAttribute('aria-current');
   const ready=got.drivers&&got.customers&&got.storms;
-  if(blocked||!ready){$('sum').textContent=blocked?'':'Loading your routes…';$('list').innerHTML=blocked?`<div class="empty"><h2>Can’t open the routes</h2><p>${esc(blocked)}</p></div>`:'';$('pick').hidden=true;$('stormacts').innerHTML='';street([]);return}
+  if(blocked||!ready){$('sum').textContent=blocked?'':'Loading…';view('msg');put('v-msg',blocked?`<div class="empty"><h2>Can’t open the routes</h2><p>${esc(blocked)}</p></div>`:'');put('stormacts','');return}
   if(who!=='all'&&!driver(who))who='all';
-  const opts=[['all','Everyone'],...S.drivers.map(d=>[d.id,d.name])].map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
-  if($('who').dataset.o!==opts){$('who').innerHTML=opts;$('who').dataset.o=opts}$('who').value=who;
-  $('nav').hidden=!owner;$('pick').hidden=!owner||tab!=='route'||!cur||!S.drivers.length;
-  const all=(tab==='route'?shown():plan()).flatMap(g=>g.stops),n=s=>all.filter(c=>st(c)===s).length;
-  $('title').textContent=cur?cur.name:'Plow routes';
-  $('sum').textContent=cur?`${(cur.pass||1)>1?'Pass '+cur.pass+': ':''}${n('done')} of ${all.length} done${n('skipped')?', '+n('skipped')+' skipped':''}`:S.customers.length?'No storm running':'Every operator, every driveway, one list';
-  $('stormacts').innerHTML=!owner?'':(state?.alertDraft&&S.drivers.length?btn('alert','x','Send snow alert','line'):'')+(cur?btn('pass','x','Next pass','line')+btn('end','x','End storm','line'):S.customers.length?btn('storm','x','Start storm'):'');
-  street(all);
-  $('list').innerHTML={board:()=>alertCard()+vBoard(),route:()=>(owner?'':alertCard())+vRoute(),customers:vCustomers,crew:vCrew,past:vPast}[tab]();
+  const people_=S.drivers.map(d=>[d.id,d.name]);
+  options('who',[['all','Everyone'],...people_]);$('who').value=who;
+  options('fop',[['','All operators'],...people_,['none','Unassigned']]);options('cop',[['','All operators'],...people_,['none','Unassigned']]);
+  options('fstat',[['','Any status'],['open','Still to do'],...Object.entries(dsName).filter(([k])=>k!=='idle'),['priority','Priority only']]);
+  $('pick').hidden=!owner||!cur||!S.drivers.length;
+  $('title').textContent=cur?cur.name:'Plow Routes';clock();
+  const has=S.drivers.length&&S.customers.length;
+  put('stormacts',!owner?'':(state?.alertDraft&&S.drivers.length?btn('alert','x','Send snow alert','warn'):'')+(cur?btn('pass','x','Next pass')+btn('end','x','End storm'):S.customers.length?btn('storm','x','Start storm','go'):''));
+  view(tab);
+  if(tab==='board'){
+    const g=plan(),n=g.filter(changed).length;put('b-alert',alertCard());put('b-setup',has?'':setup());$('b-main').hidden=!has;
+    if(has){put('strip',vStrip(g));put('attn',vAttn(g));put('ops',vOps(g));put('assign',vAssign(g));put('log',vLog());
+      put('sendall',cur?n?btn('sendall','x',busy.has('dispatch')?'Sending…':`Dispatch ${count(n,'route')}`,'pend',!dispReady||busy.has('dispatch')):'<span class="soft">All routes sent</span>':'');
+      for(const m of['list','lanes'])$('m-'+m).setAttribute('aria-pressed',mode===m)}}
+  else if(tab==='route'){put('r-alert',owner?'':alertCard());put('r-list',vRoute())}
+  else if(tab==='customers'){put('c-acts',btn('paste','x','Paste a list')+btn('addcust','x','Add customer','go'));$('c-tools').hidden=!S.customers.length;put('c-list',vCustomers())}
+  else put('v-'+tab,tab==='crew'?vCrew():vPast());
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
-function street(all){
-  const h=all.length?all.map((c,i)=>`<button data-a="jump" data-id="${esc(c.id)}" id="h-${esc(c.id)}" aria-label="${esc(c.name)}: ${label[st(c)]}">${house(st(c),i)}<span>${esc((c.address.match(/^\d+\S*/)||[c.name])[0])}</span></button>`).join(''):Array.from({length:14},(_,i)=>house('todo',i)).join('');
-  if($('street').dataset.h!==h){const x=$('street').scrollLeft;$('street').innerHTML=h;$('street').dataset.h=h;$('street').scrollLeft=x}}
+// The storm clock and connection light, refreshed without redrawing the page.
+function clock(){
+  if(!state)return;const all=(owner?S.customers:shown().flatMap(g=>g.stops)),n=all.filter(over_).length;
+  $('sum').textContent=!cur?(owner?'No storm running':'No storm running right now'):`${(cur.pass||1)>1?'Pass '+cur.pass+', ':''}${n} of ${count(all.length,'stop')} finished${owner?', running '+span(cur.startedAt):''}`;
+  $('sync').className=stale.size?'off':'';$('sync').textContent=(stale.size?'Offline, last update ':'Live, updated ')+(synced?time(synced):'')}
 
 const F={
-  cust:id=>{const c=S.customers.find(x=>x.id===id)||{};return[id?'Edit customer':'Add customer',`<label>Name<input id="f-name" required maxlength="80" value="${esc(c.name)}"></label><label>Address<input id="f-address" required maxlength="200" value="${esc(c.address)}" placeholder="Street and town"></label><label>Phone (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(c.phone)}"></label><label>Regular operator<select id="f-driver"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${c.driver===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Site notes (optional)<textarea id="f-notes" rows="3" maxlength="500" placeholder="Where to pile snow, what to avoid">${esc(c.notes)}</textarea></label>`,'Save customer',id&&'Delete']},
+  cust:id=>{const c=S.customers.find(x=>x.id===id)||{};return[id?'Edit customer':'Add customer',`<label>Name<input id="f-name" required maxlength="80" value="${esc(c.name)}"></label><label>Address<input id="f-address" required maxlength="200" value="${esc(c.address)}" placeholder="Street and town"></label><label>Phone (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(c.phone)}"></label><label>Regular operator<select id="f-driver"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${c.driver===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Site notes (optional)<textarea id="f-notes" rows="3" maxlength="500" placeholder="Where to pile snow, what to avoid">${esc(c.notes)}</textarea></label><label class="check"><input id="f-priority" type="checkbox" ${c.priority?'checked':''}>Priority stop, plow first</label>`,'Save customer',id&&'Delete']},
   paste:()=>['Paste a list','<label>One customer per line: name, then address<textarea id="f-list" rows="8" required placeholder="Name, street, town"></textarea></label><label>Regular operator for all of them<select id="f-driver"><option value="">Unassigned</option>'+S.drivers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')+'</select></label>','Add customers'],
   driver:id=>[id?'Edit operator':'Add operator',`<label>Name<input id="f-name" required maxlength="50" value="${esc(driver(id)?.name)}"></label><label>Email for dispatch notices<input id="f-email" type="email" maxlength="120" value="${esc(driver(id)?.email)}"></label><label>Mobile number (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(driver(id)?.phone)}"></label>${id?btn('newlink',id,'Make a new link'):''}`,'Save operator',id&&'Remove'],
   storm:()=>['Start storm',`<label>Storm name<input id="f-name" required maxlength="60" value="${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric'}))} storm"></label>`,'Start storm'],
   skip:id=>['Skip '+(S.customers.find(c=>c.id===id)?.name||'stop'),`<label>Reason<select id="f-reason"><option>Car in the way</option><option>Customer cancelled</option><option>Already cleared</option><option>Couldn’t get in</option><option>Other</option></select></label><label>Details (optional)<input id="f-detail" maxlength="150"></label>`,'Skip stop'],
-  alert:()=>{const n=S.drivers.filter(d=>d.email).length,x=S.drivers.length-n;return['Send snow alert',`<p>Emails ${people(n)}.${x?` ${people(x)} will be missed: no email address in Crew.`:''} Each one can tap to confirm.</p><label>Subject<input id="f-subject" required maxlength="150" value="${esc(state.alertDraft.subject)}"></label><label>Message<textarea id="f-text" rows="12" required maxlength="5000">${esc(state.alertDraft.text)}</textarea></label><label class="check"><input id="f-test" type="checkbox">This is only a test</label>`,'Send to '+people(n)]},
+  alert:()=>{const n=S.drivers.filter(d=>d.email).length,x=S.drivers.length-n;return['Send snow alert',`<p>Emails ${people(n)}.${x?` ${people(x)} will be missed: no email address in Operators.`:''} Each one can tap to confirm.</p><label>Subject<input id="f-subject" required maxlength="150" value="${esc(state.alertDraft.subject)}"></label><label>Message<textarea id="f-text" rows="12" required maxlength="5000">${esc(state.alertDraft.text)}</textarea></label><label class="check"><input id="f-test" type="checkbox">This is only a test</label>`,'Send to '+people(n)]},
   pass:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['Start the next pass?',`<p>Every stop goes back to not started, and you dispatch the routes again. Work already marked stays in the storm record.${n?` ${n} ${n===1?'stop is':'stops are'} not finished in this pass.`:''}</p>`,'Start next pass']},
-  end:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['End this storm?',`<p>${n?`${n} ${n===1?'stop is':'stops are'} not finished. `:''}The record moves to Past storms and operators can’t mark any more stops.</p>`,'End storm']},
+  end:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['End this storm?',`<p>${n?`${n} ${n===1?'stop is':'stops are'} not finished. `:''}The report moves to Storms and operators can’t mark any more stops.</p>`,'End storm']},
   delcust:id=>['Delete this customer?',`<p>${esc(S.customers.find(c=>c.id===id)?.name)} will be removed for the whole crew. This can’t be undone. Past storm records stay.</p>`,'Delete customer'],
   newlink:id=>['Make a new link?',`<p>${esc(driver(id)?.name)}’s current link stops working right away. The new one goes out with their next dispatch.</p>`,'Make new link'],
   deldriver:id=>['Remove this operator?',`<p>${esc(driver(id)?.name)}’s stops will become unassigned.</p>`,'Remove operator']};
 function open(k,id='',vals){
   const [t,h,ok,del]=F[k](id);dlg={k,id,mint:mint()};$('dt').textContent=t;
-  $('form').innerHTML=h+`<div class="row"><div>${del?`<button type="button" class="quiet bad" data-a="del">${del}</button>`:''}</div><div class="acts"><button type="button" data-a="close">Cancel</button><button class="go" id="f-ok">${ok}</button></div></div>`;
+  $('form').innerHTML=h+`<div class="row"><div>${del?`<button type="button" class="quiet" style="color:var(--red)" data-a="del">${del}</button>`:''}</div><div class="acts"><button type="button" data-a="close">Cancel</button><button class="go" id="f-ok">${ok}</button></div></div>`;
   for(const i in vals||{})if($(i))$(i).value=vals[i];
   if(!$('dlg').open)$('dlg').showModal();$('form').querySelector('input,textarea,select')?.focus()}
 $('dlg').addEventListener('close',()=>dlg=null);
 const val=i=>$(i).value.trim();
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(!dlg)return;const{k,id}=dlg,C=db.collection('customers'),D=db.collection('drivers');let p;$('f-ok').disabled=true;
-  if(k==='cust'){const d={name:val('f-name'),address:val('f-address'),phone:val('f-phone'),driver:$('f-driver').value,notes:val('f-notes')};p=save('form',()=>id?C.doc(id).update(d):C.doc().set({...d,order:Date.now()}),'Customer saved')}
+  if(k==='cust'){const d={name:val('f-name'),address:val('f-address'),phone:val('f-phone'),driver:$('f-driver').value,notes:val('f-notes'),priority:$('f-priority').checked};p=save('form',()=>id?C.doc(id).update(d):C.doc().set({...d,order:Date.now()}),'Customer saved')}
   if(k==='paste'){const rows=val('f-list').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([^,\t]+)[,\t]\s*(.+)$/);return m&&{name:m[1].trim().slice(0,80),address:m[2].replace(/\t+/g,', ').trim().slice(0,200)}});
     if(rows.some(r=>!r)){say('Line '+(rows.findIndex(r=>!r)+1)+' needs a name, a comma, then an address.');$('f-ok').disabled=false;return}
     const dr=$('f-driver').value,t=Date.now();let i=0;
@@ -225,7 +381,7 @@ $('form').addEventListener('submit',async e=>{
   if(k==='driver'&&val('f-email')&&!isMail(val('f-email'))){say('That email address doesn’t look right.');$('f-ok').disabled=false;return}
   if(k==='driver')p=save('form',()=>id?D.doc(id).update({name:val('f-name'),email:val('f-email'),phone:val('f-phone')}):D.doc().set({name:val('f-name'),email:val('f-email'),phone:val('f-phone'),order:Date.now()}),'Operator saved');
   if(k==='alert'){const arg={id:dlg.mint,subject:val('f-subject'),text:val('f-text'),test:$('f-test').checked};$('f-ok').textContent='Sending…';busy.add('alert');
-    try{const m=Object.values(await call('alert',arg)),ok=m.filter(x=>x==='sent').length;say(`Alert sent to ${people(ok)}${ok<m.length?`, ${m.length-ok} not sent; see the board`:''}`);tab='board';$('dlg').close()}
+    try{const m=Object.values(await call('alert',arg)),ok=m.filter(x=>x==='sent').length;say(`Alert sent to ${people(ok)}${ok<m.length?`, ${m.length-ok} not sent; see Dispatch`:''}`);tab='board';$('dlg').close()}
     catch{say('Google didn’t answer. Press Send again; nobody will get it twice.');if($('f-ok')){$('f-ok').textContent='Send again';$('f-ok').disabled=false}}
     finally{busy.delete('alert');draw()}return}
   if(k==='storm')p=cur?Promise.resolve(true):save('form',()=>db.collection('storms').doc().set({name:val('f-name'),startedAt:now(),endedAt:null,pass:1}),'Storm started');
@@ -238,11 +394,15 @@ $('form').addEventListener('submit',async e=>{
   if(await p){if(k==='storm')tab='board';$('dlg').close();draw()}else if($('f-ok'))$('f-ok').disabled=false});
 function mark(id,status,reason=''){
   const c=S.customers.find(x=>x.id===id);if(!c||!cur||!jobsReady)return Promise.resolve(false);
-  const r=db.doc(`jobs/${key(c)}`),j=job(c),pass=cur.pass||1;
-  return save('job'+id,()=>status==='todo'?r.delete():r.set({sid:cur.id,cid:id,pass,name:c.name,address:c.address,driverName:dn(c),status,reason,startedAt:status==='plowing'?now():j.startedAt||null,doneAt:status==='plowing'?null:now()}))}
+  const k=key(c),r=db.doc('jobs/'+k),j=job(c),pass=cur.pass||1;if(busy.has('job'+id))return Promise.resolve(false);
+  const rec={sid:cur.id,cid:id,pass,name:c.name,address:c.address,driverName:dn(c),status,reason,startedAt:status==='plowing'?now():j.startedAt||null,doneAt:status==='plowing'?null:now()};
+  pend[k]=status==='todo'?{status:'todo'}:rec;
+  return save('job'+id,()=>status==='todo'?r.delete():r.set(rec)).finally(()=>{delete pend[k];draw()})}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a;
-  if(a==='tab'){tab=b.dataset.v;draw()}
+  if(a==='tab'){tab=b.dataset.v;draw();scrollTo(0,0)}
+  else if(a==='mode'){mode=b.dataset.v;try{localStorage.setItem('mode',mode)}catch{}draw()}
+  else if(a==='showop'){$('fop').value=id;$('fstat').value='open';$('find').value='';draw();$('tools').scrollIntoView({block:'center'})}
   else if(a==='close')$('dlg').close();
   else if(a==='del')open(dlg.k==='cust'?'delcust':'deldriver',dlg.id);
   else if(a==='addcust')open('cust');else if(a==='editcust')open('cust',id);
@@ -254,7 +414,6 @@ document.addEventListener('click',async e=>{
   else if(a==='start')mark(id,'plowing');else if(a==='done')mark(id,'done');else if(a==='undo')mark(id,'todo');
   else if(a==='send')dispatch([id]);else if(a==='remail')remail(id);else if(a==='newlink')open('newlink',id);else if(a==='link')say(await copy(linkFor(driver(id)))?'Link copied':'Copy was blocked. Dispatch a stop to email the link instead.');else if(a==='sendall')dispatch(plan().filter(changed).map(g=>g.id));
   else if(a==='copytext')say(await copy(sent(id).text)?'Text copied':'Copy was blocked.');
-  else if(a==='jump'){if(tab!=='board'){tab='route';draw()}$((tab==='board'?'card-':'stop-')+id)?.scrollIntoView({block:'center'})}
   else if(a==='up'||a==='down'){const c=S.customers.find(x=>x.id===id),l=groups().find(g=>g.stops.includes(c)).stops,o=l[l.indexOf(c)+(a==='up'?-1:1)];
     if(o)save('order',async()=>{const x=c.order,y=o.order===x?x+(a==='up'?-1:1):o.order;await db.doc('customers/'+c.id).update({order:y});await db.doc('customers/'+o.id).update({order:x})})}
   else if(a==='past'){openPast=openPast===id?null:id;draw();if(openPast)try{pastJobs[id]=(await db.collection('jobs').where('sid','==',id).get()).docs.map(d=>d.data());draw()}catch{openPast=null;draw();say('Couldn’t load that storm. Try again.')}}
@@ -265,11 +424,13 @@ const col=e=>e.target.closest?.('.col'),over=c=>document.querySelectorAll('.col'
 $('list').addEventListener('dragstart',e=>{const c=e.target.closest?.('.card');if(!c)return;drag=c.dataset.c;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move'});
 $('list').addEventListener('dragover',e=>{if(drag&&col(e)){e.preventDefault();over(col(e))}});
 $('list').addEventListener('drop',e=>{const c=col(e),id=drag;if(!id||!c)return;e.preventDefault();drag=null;over();move(id,c.dataset.col)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&!busy.size&&!blocked)call('state').catch(()=>{})});
 document.addEventListener('dragend',()=>{drag=null;over();if(late)draw()});
+for(const i of['find','cfind'])$(i).addEventListener('input',draw);
+for(const i of['fstat','fop','cop'])$(i).addEventListener('change',draw);
 $('who').addEventListener('change',e=>{who=e.target.value;try{localStorage.setItem('who',who)}catch{}draw()});
 
-const stale=new Set(),timers={};
-function warn(){$('warn').hidden=!stale.size;$('warn').textContent=stale.size?'Can’t reach the shared list yet. What you see may be out of date.':''}
+function warn(){clock();$('warn').hidden=!stale.size;$('warn').textContent=stale.size?'Can’t reach the shared list yet. What you see may be out of date, and marks may not save.':''}
 function watch(k,q,fn){
   timers[k]=setTimeout(()=>{stale.add(k);warn()},10000);
   const off=q.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timers[k]);stale.delete(k);warn()}fn(s.docs.map(d=>({...d.data(),id:d.id})),!s.metadata.fromCache);draw()},
@@ -288,12 +449,12 @@ async function start(h){
   let back=null;const put=k=>(d,live)=>{S[k]=k==='storms'?d.sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt))):d.sort(byOrder);if(live||d.length)got[k]=true;if(k==='storms')setCur();
     if(back&&got.drivers&&got.customers&&got.storms){const x=back;back=null;if(!['pass','end','skip'].includes(x.k)||cur)open(x.k,x.id,x.vals)}};
   watch('drivers',db.collection('drivers'),put('drivers'));watch('customers',db.collection('customers'),put('customers'));watch('storms',db.collection('storms'),put('storms'))}
-function login(bad){$('sum').textContent='';$('nav').hidden=true;$('list').innerHTML=`<div class="empty"><h2>${bad?'This link doesn’t work':'Open your route'}</h2><p>${bad?'It may have been replaced. Ask your dispatcher for a new link.':'Operators: use the private link in your dispatch email.'}</p><form id="login"><label>Admin code<input id="code" type="password" autocomplete="current-password" required></label><p></p><button class="go">Open dispatch board</button></form></div>`;
+function login(bad){$('sum').textContent='';$('nav').hidden=true;view('msg');put('v-msg',`<div class="empty"><h2>${bad?'This link doesn’t work':'Sign in'}</h2><p>${bad?'It may have been replaced. Ask your dispatcher for a new link.':'Operators: use the private link in your dispatch email.'}</p><form id="login" style="display:grid;gap:12px;margin-top:20px;max-width:340px"><label>Admin code<input id="code" type="password" autocomplete="current-password" required></label><button class="go">Open dispatch center</button></form></div>`);
   $('login').addEventListener('submit',e=>{e.preventDefault();location.hash=val('code');location.reload()})}
 async function boot(){
-  $('nav').hidden=true;street([]);if(!BOOT.key)return login(false);
+  if(!BOOT.key||BOOT.key==='admin')return login(false);
   try{await call('state')}catch(e){if(e.code==='denied')return login(true);$('sum').textContent='Can’t connect yet. Trying again…';setTimeout(boot,5000);return}
-  keep(BOOT.key);start();setTimeout(poll,15000)}
+  keep(BOOT.key);start();setTimeout(poll,15000);setInterval(clock,20000)}
 addEventListener('hashchange',()=>location.reload());
 boot();
 }
