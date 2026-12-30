@@ -115,7 +115,7 @@ dl{margin:0;padding:4px 14px}dl>div{display:grid;grid-template-columns:104px min
 .hero .acts{margin-top:14px;flex-wrap:nowrap}.hero .acts>*{flex:1;min-height:54px;font-size:17px}
 .work{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.work li{border:1px solid #45546a;border-radius:6px;padding:3px 10px;font-size:16px;font-weight:500}.work .no{border-color:#8a4a45;color:#ff9d96}.next .work{grid-column:1/-1;margin:0}
 .self{max-width:620px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px;font-size:16px}.self button{min-height:52px;font-size:16px}
-.op-view .hero>.big{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 6px 18px #000a}
+.op-view #v-route{display:flex;flex-direction:column}
 .op-view #top{position:sticky;top:0;background:var(--bg);z-index:3}.op-view #top .btn{min-height:48px;font-size:16px}.op-view #title{font-size:19px}
 .hero .big{width:100%;min-height:76px;font-size:23px;font-weight:600;border-radius:10px;margin-top:14px}
 .next{margin-top:20px}.next h2{color:var(--soft);margin-bottom:4px}.next ol>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.next h3{font-size:18px}.next p{font-size:16px;color:var(--soft)}.next .note{color:#ffe2ad;grid-column:1/-1;margin:0}.next button{min-height:52px;font-size:16px;padding-inline:16px}
@@ -468,7 +468,8 @@ function draw(){
     if(has){put('strip',vStrip(g));put('attn',vAttn(g));put('ops',vOps(g));put('assign',vAssign(g));put('log',vLog());
       put('sendall',cur?n?btn('sendall','x',busy.has('dispatch')?'Sending…':`Dispatch ${count(n,'route')}`,'pend',!dispReady||busy.has('dispatch')):`<span class="soft">${off?off+' held, off':'All routes sent'}</span>`:'');
       for(const m of['list','lanes'])$('m-'+m).setAttribute('aria-pressed',mode===m)}}
-  else if(tab==='route'){put('r-alert',owner?'':alertCard());put('r-list',vRoute())}
+  else if(tab==='route'){put('r-alert',owner?'':alertCard());$('r-alert').style.order=cur&&state?.acks?.length?1:0; // once answered, the route comes first
+    put('r-list',vRoute())}
   else if(tab==='customers'){const x=rec&&S.customers.find(c=>c.id===rec.id);if(rec&&!x)rec=null;$('c-rec').hidden=!x;$('c-main').hidden=!!x;put('c-rec',x?recCust(x):'');put('c-acts',btn('paste','x','Paste a list')+btn('addcust','x','Add customer','go'));$('c-tools').hidden=!S.customers.length;put('c-list',x?'':vCustomers())}
   else put('v-'+tab,tab==='crew'?vCrew():vPast());
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
