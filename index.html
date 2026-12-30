@@ -51,6 +51,7 @@ section{margin-top:22px}ul,ol{list-style:none;margin:8px 0 0;padding:0}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:12px;padding:22px;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:#0a1220a0}dialog form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:4px;font-weight:600}
 #msg{position:fixed;inset:auto 12px 16px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:#14213a;color:#fff;border:1px solid #ffffff50;padding:11px 16px;border-radius:8px;z-index:3;pointer-events:none}
+#alert{border:3px solid var(--go);border-radius:10px;padding:16px;margin-bottom:22px}#alert .text{white-space:pre-line;margin:12px 0;overflow-wrap:anywhere}#alert ul{display:grid;gap:4px}#alert .acts{margin-top:12px}.check{display:flex;align-items:center;gap:10px}.check input{width:22px;min-height:22px;flex:none}
 #warn{padding:10px 0;color:var(--bad);font-weight:600}
 @media(max-width:600px){.stop{grid-template-columns:minmax(0,1fr)}.stop .acts{justify-content:start}.stop .big{flex:1}}
 </style></head><body>
@@ -134,6 +135,13 @@ function vRoute(){
 function card(c){
   const s=st(c),j=job(c),free=s==='todo',e=driver(eff(c))?eff(c):'';
   return `<li class="card" id="card-${esc(c.id)}" data-c="${esc(c.id)}" draggable="${free}"><b>${esc(c.name)}</b><p>${esc(c.address)}</p>${s!=='todo'?`<p class="state">${label[s]}${j.doneAt?' at '+time(j.doneAt):j.startedAt?' since '+time(j.startedAt):''}${j.reason?': '+esc(j.reason):''}</p>`:`<select data-move="${esc(c.id)}" id="mv-${esc(c.id)}" aria-label="Operator for ${esc(c.name)}"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${d.id===e?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`}</li>`}
+const people=n=>n+(n===1?' operator':' operators');
+function alertCard(){
+  const a=state?.alert;if(!a)return'';const got=id=>state.acks.find(k=>k.driver===id);
+  if(!owner){const k=got(S.drivers[0]?.id),b=busy.has('answer');
+    return `<div id="alert"><h2>${a.test?'Test alert':'Snow alert'}</h2>${a.test?'<p><b>This is only a test. You don’t need to go anywhere.</b></p>':''}${k?`<p class="state">You answered: ${k.answer==='yes'?'I’ll be there':'I can’t make it'} (${time(k.at)})</p>`:''}<div class="acts">${k?.answer==='yes'?'':btn('yes',a.id,'I’ll be there','big go',b)}${k?.answer==='no'?'':btn('no',a.id,'I can’t make it','big',b)}</div><p class="text">${esc(a.text)}</p></div>`}
+  const rows=Object.entries(a.sent).filter(([id])=>driver(id)),n=v=>rows.filter(([id])=>got(id)?.answer===v).length,wait=rows.length-n('yes')-n('no');
+  return `<div id="alert"><div class="row"><h2>${a.test?'Test alert':'Snow alert'} sent ${time(a.sentAt)}</h2>${btn('closealert','x','Close alert','',busy.has('alert'))}</div><p>${n('yes')} coming, ${n('no')} can’t make it, ${wait} not answered</p><ul>${rows.map(([id,m])=>{const k=got(id);return `<li><b>${esc(driver(id).name)}</b>: ${k?(k.answer==='yes'?'Coming':'Can’t make it')+' ('+time(k.at)+')':m==='sent'?'No answer yet':m==='noaddress'?'Not sent, no email address in Crew':'Email failed. '+esc(m)}</li>`}).join('')}</ul></div>`}
 function vBoard(){
   if(!S.customers.length||!S.drivers.length)return setup();
   const g=plan(),n=g.filter(changed).length;
@@ -179,9 +187,9 @@ function draw(){
   const all=(tab==='route'?shown():plan()).flatMap(g=>g.stops),n=s=>all.filter(c=>st(c)===s).length;
   $('title').textContent=cur?cur.name:'Plow routes';
   $('sum').textContent=cur?`${(cur.pass||1)>1?'Pass '+cur.pass+': ':''}${n('done')} of ${all.length} done${n('skipped')?', '+n('skipped')+' skipped':''}`:S.customers.length?'No storm running':'Every operator, every driveway, one list';
-  $('stormacts').innerHTML=!owner?'':cur?btn('pass','x','Next pass','line')+btn('end','x','End storm','line'):S.customers.length?btn('storm','x','Start storm'):'';
+  $('stormacts').innerHTML=!owner?'':(state?.alertDraft&&S.drivers.length?btn('alert','x','Send snow alert','line'):'')+(cur?btn('pass','x','Next pass','line')+btn('end','x','End storm','line'):S.customers.length?btn('storm','x','Start storm'):'');
   street(all);
-  $('list').innerHTML={board:vBoard,route:vRoute,customers:vCustomers,crew:vCrew,past:vPast}[tab]();
+  $('list').innerHTML={board:()=>alertCard()+vBoard(),route:()=>(owner?'':alertCard())+vRoute(),customers:vCustomers,crew:vCrew,past:vPast}[tab]();
   if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 function street(all){
   const h=all.length?all.map((c,i)=>`<button data-a="jump" data-id="${esc(c.id)}" id="h-${esc(c.id)}" aria-label="${esc(c.name)}: ${label[st(c)]}">${house(st(c),i)}<span>${esc((c.address.match(/^\d+\S*/)||[c.name])[0])}</span></button>`).join(''):Array.from({length:14},(_,i)=>house('todo',i)).join('');
@@ -193,13 +201,14 @@ const F={
   driver:id=>[id?'Edit operator':'Add operator',`<label>Name<input id="f-name" required maxlength="50" value="${esc(driver(id)?.name)}"></label><label>Email for dispatch notices<input id="f-email" type="email" maxlength="120" value="${esc(driver(id)?.email)}"></label><label>Mobile number (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(driver(id)?.phone)}"></label>${id?btn('newlink',id,'Make a new link'):''}`,'Save operator',id&&'Remove'],
   storm:()=>['Start storm',`<label>Storm name<input id="f-name" required maxlength="60" value="${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric'}))} storm"></label>`,'Start storm'],
   skip:id=>['Skip '+(S.customers.find(c=>c.id===id)?.name||'stop'),`<label>Reason<select id="f-reason"><option>Car in the way</option><option>Customer cancelled</option><option>Already cleared</option><option>Couldn’t get in</option><option>Other</option></select></label><label>Details (optional)<input id="f-detail" maxlength="150"></label>`,'Skip stop'],
+  alert:()=>{const n=S.drivers.filter(d=>d.email).length,x=S.drivers.length-n;return['Send snow alert',`<p>Emails ${people(n)}.${x?` ${people(x)} will be missed: no email address in Crew.`:''} Each one can tap to confirm.</p><label>Subject<input id="f-subject" required maxlength="150" value="${esc(state.alertDraft.subject)}"></label><label>Message<textarea id="f-text" rows="12" required maxlength="5000">${esc(state.alertDraft.text)}</textarea></label><label class="check"><input id="f-test" type="checkbox">This is only a test</label>`,'Send to '+people(n)]},
   pass:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['Start the next pass?',`<p>Every stop goes back to not started, and you dispatch the routes again. Work already marked stays in the storm record.${n?` ${n} ${n===1?'stop is':'stops are'} not finished in this pass.`:''}</p>`,'Start next pass']},
   end:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['End this storm?',`<p>${n?`${n} ${n===1?'stop is':'stops are'} not finished. `:''}The record moves to Past storms and operators can’t mark any more stops.</p>`,'End storm']},
   delcust:id=>['Delete this customer?',`<p>${esc(S.customers.find(c=>c.id===id)?.name)} will be removed for the whole crew. This can’t be undone. Past storm records stay.</p>`,'Delete customer'],
   newlink:id=>['Make a new link?',`<p>${esc(driver(id)?.name)}’s current link stops working right away. The new one goes out with their next dispatch.</p>`,'Make new link'],
   deldriver:id=>['Remove this operator?',`<p>${esc(driver(id)?.name)}’s stops will become unassigned.</p>`,'Remove operator']};
 function open(k,id='',vals){
-  const [t,h,ok,del]=F[k](id);dlg={k,id};$('dt').textContent=t;
+  const [t,h,ok,del]=F[k](id);dlg={k,id,mint:mint()};$('dt').textContent=t;
   $('form').innerHTML=h+`<div class="row"><div>${del?`<button type="button" class="quiet bad" data-a="del">${del}</button>`:''}</div><div class="acts"><button type="button" data-a="close">Cancel</button><button class="go" id="f-ok">${ok}</button></div></div>`;
   for(const i in vals||{})if($(i))$(i).value=vals[i];
   if(!$('dlg').open)$('dlg').showModal();$('form').querySelector('input,textarea,select')?.focus()}
@@ -215,6 +224,10 @@ $('form').addEventListener('submit',async e=>{
     if(ok)$('dlg').close();else if($('f-ok')){$('f-list').value=rows.slice(i).map(r=>r.name+', '+r.address).join('\n');$('f-ok').disabled=false}return}
   if(k==='driver'&&val('f-email')&&!isMail(val('f-email'))){say('That email address doesn’t look right.');$('f-ok').disabled=false;return}
   if(k==='driver')p=save('form',()=>id?D.doc(id).update({name:val('f-name'),email:val('f-email'),phone:val('f-phone')}):D.doc().set({name:val('f-name'),email:val('f-email'),phone:val('f-phone'),order:Date.now()}),'Operator saved');
+  if(k==='alert'){const arg={id:dlg.mint,subject:val('f-subject'),text:val('f-text'),test:$('f-test').checked};$('f-ok').textContent='Sending…';busy.add('alert');
+    try{const m=Object.values(await call('alert',arg)),ok=m.filter(x=>x==='sent').length;say(`Alert sent to ${people(ok)}${ok<m.length?`, ${m.length-ok} not sent; see the board`:''}`);tab='board';$('dlg').close()}
+    catch{say('Google didn’t answer. Press Send again; nobody will get it twice.');if($('f-ok')){$('f-ok').textContent='Send again';$('f-ok').disabled=false}}
+    finally{busy.delete('alert');draw()}return}
   if(k==='storm')p=cur?Promise.resolve(true):save('form',()=>db.collection('storms').doc().set({name:val('f-name'),startedAt:now(),endedAt:null,pass:1}),'Storm started');
   if(k==='skip'){const r=$('f-reason').value,x=val('f-detail');p=mark(id,'skipped',r==='Other'?x||r:r+(x?', '+x:''))}
   if(k==='pass')p=save('storm',()=>db.doc('storms/'+cur.id).update({pass:(cur.pass||1)+1}),'Next pass started');
@@ -234,7 +247,9 @@ document.addEventListener('click',async e=>{
   else if(a==='del')open(dlg.k==='cust'?'delcust':'deldriver',dlg.id);
   else if(a==='addcust')open('cust');else if(a==='editcust')open('cust',id);
   else if(a==='adddriver')open('driver');else if(a==='editdriver')open('driver',id);
-  else if(['paste','storm','pass','end'].includes(a))open(a);
+  else if(['paste','storm','pass','end','alert'].includes(a))open(a);
+  else if(a==='yes'||a==='no')save('answer',()=>call('answer',{id,answer:a}),'Dispatch has your answer');
+  else if(a==='closealert')save('alert',()=>call('closealert'),'Alert closed');
   else if(a==='skip')open('skip',id);
   else if(a==='start')mark(id,'plowing');else if(a==='done')mark(id,'done');else if(a==='undo')mark(id,'todo');
   else if(a==='send')dispatch([id]);else if(a==='remail')remail(id);else if(a==='newlink')open('newlink',id);else if(a==='link')say(await copy(linkFor(driver(id)))?'Link copied':'Copy was blocked. Dispatch a stop to email the link instead.');else if(a==='sendall')dispatch(plan().filter(changed).map(g=>g.id));
