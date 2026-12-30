@@ -93,7 +93,7 @@ main{padding:20px 24px 60px;max-width:1720px}
 
 /* Field view: gloves, dark, snow */
 .field{max-width:620px;margin-bottom:34px}.field>header{margin-bottom:12px}.field>header h2{font-size:20px}.field>header .bar{height:8px;margin-top:8px}
-.hero{border:2px solid #45546a;border-radius:12px;background:var(--panel);padding:18px}.hero.plowing{border-color:var(--green);background:#13241c}
+.hero{border:2px solid #45546a;border-radius:12px;background:var(--panel);padding:18px}.hero.ask{border-color:var(--amber);background:#211b10;max-width:620px;margin-bottom:20px}.hero.plowing{border-color:var(--green);background:#13241c}
 .hero .st{font-size:16px}.hero h3{font-size:26px;line-height:1.15;margin-top:8px}.hero .addr{font-size:19px;margin-top:4px;overflow-wrap:anywhere}
 .note{background:#33260f;color:#ffe2ad;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
 .hero .acts{margin-top:14px;flex-wrap:nowrap}.hero .acts>*{flex:1;min-height:54px;font-size:17px}
@@ -218,13 +218,15 @@ const ds=c=>!cur?'idle':st(c)!=='todo'?st(c):inRoute(c)?'sent':'pending';
 const dsName={idle:'No storm',pending:'Waiting for dispatch',sent:'Dispatched',plowing:'In progress',done:'Completed',skipped:'Skipped'};
 const mark_=(k,t)=>`<span class="st ${k}">${t}</span>`;
 const ack=id=>state?.alert?state.acks?.find(k=>k.driver===id):null;
+// Confirmations, the saved log and settings need version 4 of the Google code.
+const v4=()=>state?.v>=4;
 function opState(g){
   const t=sent(g.id),left=g.stops.filter(c=>!over_(c));
   if(ack(g.id)?.answer==='no')return['cant','Can’t make it'];
   if(!cur)return['avail','Available'];
   if(g.stops.some(c=>st(c)==='plowing'))return['working','Working'];
   if(changed(g))return t?['unsent','Update not sent']:['pending','Not dispatched'];
-  if(t&&left.length)return['sent','Dispatched'];
+  if(t&&left.length)return v4()?t.ackAt?['sent','Confirmed']:['unsent','Not confirmed']:['sent','Dispatched'];
   if(t&&g.stops.length)return['finished','Finished'];
   return['avail','Available']}
 
@@ -244,8 +246,9 @@ function vStrip(g){
   const all=g.flatMap(x=>x.stops),n=f=>all.filter(f).length,ops=g.filter(x=>x.d),s=ops.map(opState).map(x=>x[0]);
   const done=n(c=>st(c)==='done'),skip=n(c=>st(c)==='skipped'),out=all.length-done-skip,wait=cur?n(c=>ds(c)==='pending'):0;
   const busyOps=cur?ops.filter(x=>sent(x.id)&&routes().find(r=>r.id===x.id).stops.some(c=>!over_(c))).length:0;
+  const nc=cur&&v4()?ops.filter(x=>opState(x)[1]==='Not confirmed').length:0;
   const cell=(v,t,k='')=>`<div class="${k}"><b>${v}</b><span>${t}</span></div>`;
-  return cell(ops.length,'Operators')+cell(s.filter(x=>x==='avail'||x==='finished').length,'Available')+cell(busyOps,'Dispatched')+cell(s.filter(x=>x==='working').length,'Working now',s.includes('working')?'ok':'')+cell(wait,'Waiting for dispatch',wait?'hot':'')+cell(cur?skip:0,'Skipped',skip?'bad':'')+
+  return cell(ops.length,'Operators')+cell(s.filter(x=>x==='avail'||x==='finished').length,'Available')+cell(busyOps,nc?`Dispatched, ${nc} not confirmed`:'Dispatched',nc?'hot':'')+cell(s.filter(x=>x==='working').length,'Working now',s.includes('working')?'ok':'')+cell(wait,'Waiting for dispatch',wait?'hot':'')+cell(cur?skip:0,'Skipped',skip?'bad':'')+
     `<div class="wide"><b>${cur?done:0} <span>of ${all.length} completed, ${cur?out:0} outstanding</span></b>${bar(done,all.length)}</div>`}
 function vAttn(g){
   if(!cur)return'';const li=(t,b='',red=false)=>`<li class="${red?'red':''}">${ico('warn')}<span>${t}</span>${b.replace(' id="',' id="at-')}</li>`;let h='';
@@ -253,11 +256,12 @@ function vAttn(g){
     if(!x.d){h+=li(`${count(left,'stop')} with no operator`,btn('showop','none','Show'),true);continue}
     if(ack(x.id)?.answer==='no')h+=li(`${esc(x.name)} can’t make it and still has ${count(left,'stop')}`,btn('showop',x.id,'Reassign'),true);
     if(!x.d.email)h+=li(`${esc(x.name)} has no email address, so dispatches can’t reach them`,btn('editdriver',x.id,'Add email'),true);
+    else if(t&&v4()&&!t.ackAt&&(t.escalatedAt||t.remindedAt)&&!changed(x))h+=li(`${esc(x.name)} has not confirmed their route, sent ${span(t.sentAt)} ago.${t.escalatedAt?` Call them${x.d.phone?' at '+tel(x.d.phone):''}, or move their stops.`:' A reminder went out.'}`,t.escalatedAt?btn('showop',x.id,'Reassign'):'',!!t.escalatedAt);
     else if(t&&t.mail!=='sent')h+=li(`${esc(x.name)}: ${esc(told(t))}`,'',true)}
   return h}
 function vOps(g){
   return g.filter(x=>x.d).map(x=>{const t=sent(x.id),ch=cur&&changed(x),[k,n]=opState(x),done=x.stops.filter(over_).length,b=!dispReady||busy.has('dispatch');
-    return `<li class="op col" data-col="${esc(x.id)}"><div class="row"><h3>${esc(x.name)}</h3>${mark_(k,n)}</div>${cur?bar(done,x.stops.length)+`<p>${done} of ${count(x.stops.length,'stop')} finished</p>`:`<p>${count(x.stops.length,'stop')} on the regular route</p>`}${t?`<p>Dispatched ${time(t.sentAt)}. ${esc(told(t))}</p>`:''}${
+    return `<li class="op col" data-col="${esc(x.id)}"><div class="row"><h3>${esc(x.name)}</h3>${mark_(k,n)}</div>${cur?bar(done,x.stops.length)+`<p>${done} of ${count(x.stops.length,'stop')} finished</p>`:`<p>${count(x.stops.length,'stop')} on the regular route</p>`}${t?`<p>Dispatched ${time(t.sentAt)}. ${esc(told(t))}</p>`:''}${t&&v4()&&t.stops.length?`<p>${t.ackAt?'Confirmed '+time(t.ackAt):'Not confirmed yet'}</p>`:''}${
       ch?`<div class="acts">${btn('send',x.id,busy.has('dispatch')?'Sending…':t?'Send update':'Dispatch','pend',b)}</div>`:t&&t.mail!=='sent'?`<div class="acts">${btn('remail',x.id,'Send email again','',b||!x.d.email)}${btn('copytext',x.id,'Copy message')}</div>`:''}</li>`}).join('')}
 const mover=c=>{const e=driver(eff(c))?eff(c):'';return `<select data-move="${esc(c.id)}" id="mv-${esc(c.id)}" aria-label="Operator for ${esc(c.name)}"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${d.id===e?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`};
 const when=c=>{const j=job(c),t=j.doneAt||j.startedAt||(ds(c)==='sent'?sent(eff(c)).sentAt:'');return t?time(t):''};
@@ -272,6 +276,7 @@ function vAssign(g){
   const pos=c=>S.drivers.findIndex(d=>d.id===eff(c));
   return `<ul>${[...h].sort((a,b)=>rank[ds(a)]-rank[ds(b)]||!!b.priority-!!a.priority||pos(a)-pos(b)).map(c=>{const s=ds(c),j=job(c);return `<li class="job card ${s}" data-c="${esc(c.id)}" draggable="${st(c)==='todo'}">${mark_(s,dsName[s])}<div><b>${esc(c.name)}</b>${pri(c)}<p>${esc(c.address)}${j.reason?'. '+esc(j.reason):''}</p></div>${st(c)==='todo'?mover(c):`<span>${esc(j.driverName||dn(c)||'Unassigned')}</span>`}<time>${when(c)}</time></li>`}).join('')}</ul>`}
 function vLog(){
+  if(state?.log)return state.log.length?state.log.map(x=>`<li><time title="${esc(day(x.t))}">${time(x.t)}</time><span class="${x.bad?'red':''}"><b>${esc(x.who)}</b>: ${esc(x.what)}</span></li>`).join(''):'<li class="none" style="display:block">Everything you and your operators do is recorded here.</li>';
   const e=[],add=(t,x,red)=>t&&e.push([t,x,red]),nm=id=>esc(driver(id)?.name||'A removed operator');
   if(cur)add(cur.startedAt,`Storm started: ${esc(cur.name)}`);
   for(const d of Object.values(S.disp)){add(d.sentAt,`Route sent to ${nm(d.driver)}, ${count(d.stops.length,'stop')}${d.pass>1?', pass '+d.pass:''}`);if(d.mail==='failed')add(d.mailedAt,`Email to ${nm(d.driver)} failed`,true)}
@@ -288,6 +293,9 @@ function vRoute(){
     h+=`<section class="field"><header><div class="row"><h2>${esc(g.name)}</h2><span class="soft">${g.stops.length?past.length+' of '+g.stops.length+' finished':''}</span></div>${g.stops.length?bar(past.length,g.stops.length):''}</header>${
       !g.sent?'<p class="soft">Not dispatched yet. Stops appear here as soon as they are.</p>':!g.stops.length?'<p class="soft">No stops on this route right now.</p>':todo.length?hero(todo[0]):`<div class="hero plowing">${mark_('done','All clear')}<h3>Every stop is finished</h3><p class="soft">Dispatch can see it. New stops appear here.</p></div>`}${
       todo.length>1?`<div class="next"><h2>Up next</h2><ol>${todo.slice(1).map(small).join('')}</ol></div>`:''}${past.length?`<div class="next"><h2>Finished</h2><ol>${past.map(small).join('')}</ol></div>`:''}</section>`}
+  if(!owner&&h){const t=sent(S.drivers[0].id),g=shown()[0],left=g.stops.filter(c=>!over_(c)).length;
+    if(cur.test)h='<p class="note" style="max-width:620px;margin:0 0 14px"><b>This is only a test storm.</b> You don’t need to go anywhere.</p>'+h;
+    if(v4()&&t&&!t.ackAt&&left)h=`<div class="hero ask"><h3>New route: ${count(left,'stop')}</h3><p class="addr">Sent ${time(t.sentAt)}. Tell dispatch you have it.</p>${btn('ackroute','x',busy.has('ack')?'Saving…':'I got it','big done',busy.has('ack'))}</div>`+h}
   return h||'<div class="empty"><h2>Waiting for dispatch</h2><p>Stops appear here as soon as a route is sent.</p></div>'}
 const lock=c=>busy.has('job'+c.id)||!jobsReady,go=c=>`${MAPS}${encodeURIComponent(c.address)}`;
 function hero(c){
@@ -305,10 +313,10 @@ function vCustomers(){
   return h||'<p class="none">No customers match. Clear the search or filter.</p>'}
 function vCrew(){
   const g=plan();
-  return `<div class="row head"><div><h2>Operators</h2><p class="soft">Each operator gets dispatch emails and a private link that opens only their route.</p></div>${btn('adddriver','x','Add operator','go')}</div>`+(S.drivers.length?`<section class="panel"><table class="tbl"><thead><tr><th>Operator</th><th>Status</th><th>Contact</th><th>Stops</th><th></th></tr></thead><tbody>${S.drivers.map(d=>{const x=g.find(y=>y.id===d.id),[k,n]=opState(x);return `<tr><td><b>${esc(d.name)}</b></td><td>${mark_(k,n)}</td><td>${d.email?esc(d.email):'<span style="color:var(--red)">No email address</span>'}${d.phone?`<small>${tel(d.phone)}</small>`:''}</td><td>${cur?`${x.stops.filter(over_).length} of ${x.stops.length} finished`:count(x.stops.length,'stop')}</td><td style="width:1%"><div class="acts">${btn('link',d.id,'Copy link')}${btn('editdriver',d.id,'Edit')}</div></td></tr>`}).join('')}</tbody></table></section>`:'<div class="empty"><p>No operators yet. Include yourself if you plow.</p></div>')}
+  return `<div class="row head"><div><h2>Operators</h2><p class="soft">Each operator gets dispatch emails and a private link that opens only their route.</p></div><div class="acts">${v4()?btn('notify','x','Notification settings'):''}${btn('adddriver','x','Add operator','go')}</div></div>`+(S.drivers.length?`<section class="panel"><table class="tbl"><thead><tr><th>Operator</th><th>Status</th><th>Contact</th><th>Stops</th><th></th></tr></thead><tbody>${S.drivers.map(d=>{const x=g.find(y=>y.id===d.id),[k,n]=opState(x);return `<tr><td><b>${esc(d.name)}</b></td><td>${mark_(k,n)}</td><td>${d.email?esc(d.email):'<span style="color:var(--red)">No email address</span>'}${d.phone?`<small>${tel(d.phone)}</small>`:''}</td><td>${cur?`${x.stops.filter(over_).length} of ${x.stops.length} finished`:count(x.stops.length,'stop')}</td><td style="width:1%"><div class="acts">${btn('link',d.id,'Copy link')}${btn('editdriver',d.id,'Edit')}</div></td></tr>`}).join('')}</tbody></table></section>`:'<div class="empty"><p>No operators yet. Include yourself if you plow.</p></div>')}
 
 function vPast(){
-  const old=S.storms.filter(s=>s.endedAt),fact=(k,v)=>`<span><span class="soft">${k}</span> <b>${v}</b></span>`;let h='<div class="row head"><h2>Storms</h2></div>';
+  const old=S.storms.filter(s=>s.endedAt),fact=(k,v)=>`<span><span class="soft">${k}</span> <b>${v}</b></span>`;let h=`<div class="row head"><h2>Storms</h2>${v4()?`<span class="soft">${state.backupAt?'Last backup '+day(state.backupAt)+', '+time(state.backupAt):'No backup yet'}</span>`:''}</div>`;
   if(cur){const all=S.customers,n=s=>all.filter(c=>st(c)===s).length,o=plan().filter(x=>x.d&&opState(x)[0]==='working').length;
     h+=`<section class="panel"><header><h2>${esc(cur.name)}</h2>${mark_('working','Running')}</header><div class="facts">${fact('Started',day(cur.startedAt)+', '+time(cur.startedAt))}${fact('Running for',span(cur.startedAt))}${fact('Pass',cur.pass||1)}${fact('Snow alert',state?.alert?(state.alert.test?'Test sent ':'Sent ')+time(state.alert.sentAt):'None open')}${fact('Completed',n('done'))}${fact('Outstanding',all.length-n('done')-n('skipped'))}${fact('Skipped',n('skipped'))}${fact('Working now',people(o))}</div></section>`}
   for(const s of old){const j=pastJobs[s.id],o=openPast===s.id,n=k=>j.filter(x=>x.status===k).length;
@@ -332,7 +340,7 @@ function draw(){
   options('fop',[['','All operators'],...people_,['none','Unassigned']]);options('cop',[['','All operators'],...people_,['none','Unassigned']]);
   options('fstat',[['','Any status'],['open','Still to do'],...Object.entries(dsName).filter(([k])=>k!=='idle'),['priority','Priority only']]);
   $('pick').hidden=!owner||!cur||!S.drivers.length;
-  $('title').textContent=cur?cur.name:'Plow Routes';clock();
+  $('title').textContent=cur?(cur.test?'TEST: ':'')+cur.name:'Plow Routes';clock();
   const has=S.drivers.length&&S.customers.length;
   put('stormacts',!owner?'':(state?.alertDraft&&S.drivers.length?btn('alert','x','Send snow alert','warn'):'')+(cur?btn('pass','x','Next pass')+btn('end','x','End storm'):S.customers.length?btn('storm','x','Start storm','go'):''));
   view(tab);
@@ -355,11 +363,12 @@ const F={
   cust:id=>{const c=S.customers.find(x=>x.id===id)||{};return[id?'Edit customer':'Add customer',`<label>Name<input id="f-name" required maxlength="80" value="${esc(c.name)}"></label><label>Address<input id="f-address" required maxlength="200" value="${esc(c.address)}" placeholder="Street and town"></label><label>Phone (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(c.phone)}"></label><label>Regular operator<select id="f-driver"><option value="">Unassigned</option>${S.drivers.map(d=>`<option value="${esc(d.id)}" ${c.driver===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Site notes (optional)<textarea id="f-notes" rows="3" maxlength="500" placeholder="Where to pile snow, what to avoid">${esc(c.notes)}</textarea></label><label class="check"><input id="f-priority" type="checkbox" ${c.priority?'checked':''}>Priority stop, plow first</label>`,'Save customer',id&&'Delete']},
   paste:()=>['Paste a list','<label>One customer per line: name, then address<textarea id="f-list" rows="8" required placeholder="Name, street, town"></textarea></label><label>Regular operator for all of them<select id="f-driver"><option value="">Unassigned</option>'+S.drivers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')+'</select></label>','Add customers'],
   driver:id=>[id?'Edit operator':'Add operator',`<label>Name<input id="f-name" required maxlength="50" value="${esc(driver(id)?.name)}"></label><label>Email for dispatch notices<input id="f-email" type="email" maxlength="120" value="${esc(driver(id)?.email)}"></label><label>Mobile number (optional)<input id="f-phone" type="tel" maxlength="30" value="${esc(driver(id)?.phone)}"></label>${id?btn('newlink',id,'Make a new link'):''}`,'Save operator',id&&'Remove'],
-  storm:()=>['Start storm',`<label>Storm name<input id="f-name" required maxlength="60" value="${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric'}))} storm"></label>`,'Start storm'],
+  storm:()=>['Start storm',`<label>Storm name<input id="f-name" required maxlength="60" value="${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric'}))} storm"></label>${v4()?'<label class="check"><input id="f-test" type="checkbox">This is only a test storm</label>':''}`,'Start storm'],
   skip:id=>['Skip '+(S.customers.find(c=>c.id===id)?.name||'stop'),`<label>Reason<select id="f-reason"><option>Car in the way</option><option>Customer cancelled</option><option>Already cleared</option><option>Couldn’t get in</option><option>Other</option></select></label><label>Details (optional)<input id="f-detail" maxlength="150"></label>`,'Skip stop'],
   alert:()=>{const n=S.drivers.filter(d=>d.email).length,x=S.drivers.length-n;return['Send snow alert',`<p>Emails ${people(n)}.${x?` ${people(x)} will be missed: no email address in Operators.`:''} Each one can tap to confirm.</p><label>Subject<input id="f-subject" required maxlength="150" value="${esc(state.alertDraft.subject)}"></label><label>Message<textarea id="f-text" rows="12" required maxlength="5000">${esc(state.alertDraft.text)}</textarea></label><label class="check"><input id="f-test" type="checkbox">This is only a test</label>`,'Send to '+people(n)]},
+  notify:()=>{const n=state.notify;return['Notification settings',`<p class="soft">Your notices: an operator doesn’t confirm, or finishes their route.</p><label>Send my notices to<input id="f-email" type="email" required maxlength="120" value="${esc(n.email)}"></label><label>Remind the operator after (minutes)<input id="f-remind" type="number" min="5" max="60" required value="${esc(n.remind)}"></label><label>Tell me after (minutes)<input id="f-escalate" type="number" min="10" max="120" required value="${esc(n.escalate)}"></label><p class="soft">Google checks every 5 minutes, so a notice can go out up to 5 minutes later than this.</p>`,'Save settings']},
   pass:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['Start the next pass?',`<p>Every stop goes back to not started, and you dispatch the routes again. Work already marked stays in the storm record.${n?` ${n} ${n===1?'stop is':'stops are'} not finished in this pass.`:''}</p>`,'Start next pass']},
-  end:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['End this storm?',`<p>${n?`${n} ${n===1?'stop is':'stops are'} not finished. `:''}The report moves to Storms and operators can’t mark any more stops.</p>`,'End storm']},
+  end:()=>{const n=S.customers.filter(c=>['todo','plowing'].includes(st(c))).length;return['End this storm?',`<p>${n?`${n} ${n===1?'stop is':'stops are'} not finished. `:''}The report moves to Storms and operators can’t mark any more stops.</p>${v4()&&n?'<label class="check"><input id="f-tell" type="checkbox" checked>Email operators who still have stops to stand down</label>':''}`,'End storm']},
   delcust:id=>['Delete this customer?',`<p>${esc(S.customers.find(c=>c.id===id)?.name)} will be removed for the whole crew. This can’t be undone. Past storm records stay.</p>`,'Delete customer'],
   newlink:id=>['Make a new link?',`<p>${esc(driver(id)?.name)}’s current link stops working right away. The new one goes out with their next dispatch.</p>`,'Make new link'],
   deldriver:id=>['Remove this operator?',`<p>${esc(driver(id)?.name)}’s stops will become unassigned.</p>`,'Remove operator']};
@@ -384,10 +393,11 @@ $('form').addEventListener('submit',async e=>{
     try{const m=Object.values(await call('alert',arg)),ok=m.filter(x=>x==='sent').length;say(`Alert sent to ${people(ok)}${ok<m.length?`, ${m.length-ok} not sent; see Dispatch`:''}`);tab='board';$('dlg').close()}
     catch{say('Google didn’t answer. Press Send again; nobody will get it twice.');if($('f-ok')){$('f-ok').textContent='Send again';$('f-ok').disabled=false}}
     finally{busy.delete('alert');draw()}return}
-  if(k==='storm')p=cur?Promise.resolve(true):save('form',()=>db.collection('storms').doc().set({name:val('f-name'),startedAt:now(),endedAt:null,pass:1}),'Storm started');
+  if(k==='storm')p=cur?Promise.resolve(true):save('form',()=>db.collection('storms').doc().set({name:val('f-name'),startedAt:now(),endedAt:null,pass:1,test:!!$('f-test')?.checked}),'Storm started');
   if(k==='skip'){const r=$('f-reason').value,x=val('f-detail');p=mark(id,'skipped',r==='Other'?x||r:r+(x?', '+x:''))}
   if(k==='pass')p=save('storm',()=>db.doc('storms/'+cur.id).update({pass:(cur.pass||1)+1}),'Next pass started');
-  if(k==='end')p=save('storm',()=>db.doc('storms/'+cur.id).update({endedAt:now()}),'Storm ended');
+  if(k==='end')p=v4()?save('storm',()=>call('endstorm',{tell:!!$('f-tell')?.checked}),'Storm ended'):save('storm',()=>db.doc('storms/'+cur.id).update({endedAt:now()}),'Storm ended');
+  if(k==='notify'){if(!isMail(val('f-email'))){say('That email address doesn’t look right.');$('f-ok').disabled=false;return}p=save('form',()=>call('notify',{email:val('f-email'),remind:val('f-remind'),escalate:val('f-escalate')}),'Notification settings saved')}
   if(k==='delcust')p=save('form',()=>C.doc(id).delete(),'Customer deleted');
   if(k==='newlink')p=save('form',()=>call('newlink',id),'New link made');
   if(k==='deldriver')p=save('form',()=>D.doc(id).delete(),'Operator removed');
@@ -408,6 +418,8 @@ document.addEventListener('click',async e=>{
   else if(a==='addcust')open('cust');else if(a==='editcust')open('cust',id);
   else if(a==='adddriver')open('driver');else if(a==='editdriver')open('driver',id);
   else if(['paste','storm','pass','end','alert'].includes(a))open(a);
+  else if(a==='ackroute')save('ack',()=>call('ackroute'),'Dispatch knows you have it');
+  else if(a==='notify')open('notify');
   else if(a==='yes'||a==='no')save('answer',()=>call('answer',{id,answer:a}),'Dispatch has your answer');
   else if(a==='closealert')save('alert',()=>call('closealert'),'Alert closed');
   else if(a==='skip')open('skip',id);
